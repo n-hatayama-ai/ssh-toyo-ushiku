@@ -83,6 +83,7 @@ window.SSH_SITE = {
   "tankyuday2026": true,
   "jica2026": true,
   "ritsumeikan": true,
+  "philosophy2026": true,
   "jsse": true,
   "coolearth": true,
   "camp": true,
