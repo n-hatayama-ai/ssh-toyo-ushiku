@@ -71,6 +71,7 @@ def is_head(l, pat): return l.startswith(pat[:-1]) if pat.endswith('*') else l =
 def body_of(start_index):
     out = []
     for m in ACT[start_index + 1:]:
+        if m in CFG.get('stop_heads', []): break   # extra 記事の見出し：ここで前の記事の本文を終える
         if m in CFG['ignore_heads']: continue
         if m == '<<SEC>>' or m in ACT_HEADS or any(is_head(m, h) for h in KNOWN) or m.startswith('指定以前'): break
         if re.fullmatch(r'\d{4}年\d+月\d+日', m) or re.match(r'\d{4}\.\d+\.\d+ ', m) or m == '掲載されました。' or m.startswith('― '): continue
@@ -84,7 +85,7 @@ for a in CFG['articles']:
     used.add(ACT[idx]); b = body_of(idx)
     if b: ARTS.append({**a, 'body': b})
 for h in ACT_HEADS:                      # 設定のない新しい記事は「その他・日付なし」で末尾に
-    if h in used or h in CFG['ignore_heads'] or any(is_head(h, k) for k in KNOWN): continue
+    if h in used or h in CFG['ignore_heads'] or h in CFG.get('stop_heads', []) or any(is_head(h, k) for k in KNOWN): continue
     b = body_of(ACT.index(h))
     if not b: continue
     ARTS.append(dict(id='new-' + re.sub(r'\W+', '', h)[:12], title=h, date='', key='00000000', cat='other', img='', body=b))
