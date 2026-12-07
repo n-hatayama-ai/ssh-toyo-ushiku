@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>クリスマスの絵本 — TOYO USHIKU SSH</title>
+<meta name="description" content="東洋大牛久の一日が、クリスマスの夜へ。12月25日までの絵本です。">
+<meta property="og:title" content="クリスマスの絵本 — TOYO USHIKU SSH">
+<meta property="og:description" content="東洋大牛久の一日が、クリスマスの夜へ。12月25日までの絵本です。">
+<meta property="og:image" content="https://n-hatayama-ai.github.io/ssh-toyo-ushiku/assets/christmas/poster.jpg">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+<script src="christmas.js"></script>
+<script>if (!XMAS.open) location.replace('./');</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kiwi+Maru:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root { --night: #16244f; --night2: #2c4180; --paper: #fbf3df; --ink: #4a3526; --red: #b3302c; --gold: #f0c766; --cream: #fff4d8;
+    --w: min(94vw, 1180px, calc((100svh - 236px) * 1.64)); }
+  * { box-sizing: border-box; margin: 0; }
+  html { background: var(--night); }
+  body { min-height: 100svh; color: var(--cream); font-family: 'Kiwi Maru', 'Hiragino Maru Gothic ProN', 'Yu Gothic', serif; background: linear-gradient(var(--night), var(--night2)); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 16px 0 20px; overflow-x: hidden; }
+  #snow { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  header { position: relative; text-align: center; line-height: 1; }
+  header p { display: flex; align-items: baseline; justify-content: center; gap: .35em; font-size: clamp(17px, 2.2vw, 25px); }
+  header b { font-weight: 500; font-size: 2.7em; color: var(--gold); font-variant-numeric: tabular-nums; }
+
+  .book { position: relative; width: var(--w); aspect-ratio: 1.64; perspective: 2400px; }
+  .cover-back { position: absolute; inset: -1.1% -.9%; background: var(--red); border-radius: 10px; box-shadow: 0 24px 60px rgba(5, 10, 35, .55); }
+  .spread { position: absolute; inset: 0; background: var(--paper); border-radius: 5px; padding: 2.6% 2.8% 0; box-shadow: inset 0 0 0 1px rgba(120, 85, 45, .25), 3px 0 0 -1px #efe2c4, -3px 0 0 -1px #efe2c4; overflow: hidden; }
+  .pic { position: relative; aspect-ratio: 16 / 9; border-radius: 4px; overflow: hidden; background: #e8dcc0; }
+  .pic video { width: 100%; height: 100%; display: block; object-fit: cover; }
+  .gutter { position: absolute; top: 0; bottom: 0; left: 50%; width: 9%; transform: translateX(-50%); pointer-events: none; background: linear-gradient(90deg, transparent, rgba(70, 45, 20, .1) 35%, rgba(60, 38, 16, .34) 50%, rgba(255, 250, 235, .14) 54%, transparent); }
+  .words { position: absolute; left: 0; right: 0; bottom: 0; height: 9.4%; display: grid; place-items: center; color: var(--ink); font-size: calc(var(--w) * .0205); transition: opacity .5s; }
+  .words.out { opacity: 0; }
+  /* めくれるページ */
+  .leaf { position: absolute; top: 0; bottom: 0; left: 50%; width: 50%; transform-origin: 0 50%; transform-style: preserve-3d; pointer-events: none; visibility: hidden; }
+  .leaf i { position: absolute; inset: 0; backface-visibility: hidden; background: linear-gradient(90deg, #dccba5, var(--paper) 14%, var(--paper)); border-radius: 0 5px 5px 0; }
+  .leaf i + i { transform: rotateY(180deg); background: linear-gradient(270deg, #dccba5, var(--paper) 14%, var(--paper)); border-radius: 5px 0 0 5px; }
+  .leaf.turn { visibility: visible; animation: turn 1.5s cubic-bezier(.45, .05, .4, 1) both; }
+  @keyframes turn { 0% { transform: rotateY(0); opacity: 0; } 8% { opacity: 1; } 88% { opacity: 1; } 100% { transform: rotateY(-180deg); opacity: 0; } }
+  /* 表紙 */
+  .cover { all: unset; box-sizing: border-box; cursor: pointer; position: absolute; inset: -1.1% -.9%; border-radius: 10px; overflow: hidden; transform-origin: 0 50%; transition: transform 1.7s cubic-bezier(.5, .05, .3, 1), opacity .5s 1.2s; background: var(--red) url(assets/christmas/poster.jpg) center / cover; display: grid; grid-template-rows: 1fr auto; justify-items: center; align-items: end; padding-bottom: 4.5%; box-shadow: inset 0 0 0 calc(var(--w) * .016) var(--red), inset 0 0 0 calc(var(--w) * .0185) var(--gold), inset calc(var(--w) * .05) 0 calc(var(--w) * .03) rgba(30, 5, 5, .35); }
+  .cover span { background: var(--cream); color: var(--red); font-size: clamp(15px, calc(var(--w) * .023), 25px); padding: .62em 1.7em; border-radius: 99px; box-shadow: 0 6px 18px rgba(10, 10, 40, .4); transition: transform .25s; }
+  .cover strong { align-self: end; margin-bottom: .55em; font-weight: 500; font-size: calc(var(--w) * .062); line-height: 1.2; color: var(--cream); text-shadow: 0 2px 4px rgba(15, 20, 60, .9), 0 0 24px rgba(15, 20, 60, .9); }
+  .cover:hover span { transform: translateY(-2px); }
+  .cover:focus-visible span, .nav button:focus-visible, footer a:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+  .opened .cover { transform: rotateY(-165deg); opacity: 0; pointer-events: none; visibility: hidden; transition: transform 1.7s cubic-bezier(.5, .05, .3, 1), opacity .5s 1.2s, visibility 0s 1.8s; }
+
+  .nav { position: relative; display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 6px; padding: 0 10px; visibility: hidden; }
+  .opened + .nav { visibility: visible; }
+  .nav button { all: unset; box-sizing: border-box; cursor: pointer; min-height: 40px; display: grid; place-items: center; padding: 0 14px; border-radius: 99px; font-size: 15px; color: #cfd8f2; }
+  .nav button:hover { color: #fff; }
+  .nav button[aria-current="true"] { background: rgba(240, 199, 102, .18); color: var(--gold); }
+  .nav .ctl { color: var(--cream); box-shadow: inset 0 0 0 1px rgba(255, 244, 216, .45); min-width: 92px; }
+  footer { position: relative; font-size: 14px; }
+  footer a { color: #cfd8f2; text-underline-offset: 4px; }
+  @media (max-width: 720px) {
+    :root { --w: 94vw; }
+    .words { font-size: 3.1vw; }
+    .nav button { font-size: 14px; padding: 0 11px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .leaf.turn { animation: none; visibility: hidden; } .cover, .opened .cover { transform: none; transition: opacity .3s, visibility 0s .3s; } #snow { display: none; } }
+</style>
+<script data-goatcounter="https://ssh-toyo-ushiku.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+<header><h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)">東洋大牛久 クリスマスの絵本</h1><p id="count"></p></header>
+
+<main class="book" id="book">
+  <div class="cover-back"></div>
+  <div class="spread">
+    <div class="pic"><video id="v" playsinline preload="metadata" poster="assets/christmas/first.jpg" aria-label="東洋大牛久の朝から、クリスマスの夜までを描いた絵本の動画">
+      <source src="assets/christmas/christmas-720.mp4" type="video/mp4" media="(max-width: 720px)">
+      <source src="assets/christmas/christmas-1080.mp4" type="video/mp4">
+    </video></div>
+    <p class="words" id="words" aria-live="polite"></p>
+    <div class="gutter"></div>
+  </div>
+  <div class="leaf" id="leaf"><i></i><i></i></div>
+  <button class="cover" id="cover" type="button" aria-label="絵本をひらく（音楽が流れます）"><strong>東洋大牛久のクリスマス</strong><span>絵本をひらく ♪</span></button>
+</main>
+<nav class="nav" id="nav" aria-label="絵本のページ"></nav>
+<footer><a href="./">SSH特設サイトへ</a></footer>
+
+<script>
+const P = [
+  [0, 'あさ', '冬の朝。白い鳥といっしょに、正門をくぐろう。'],
+  [17.4, 'ひる', '教室をのぞくと、あっちもこっちも、笑い声。'],
+  [29.4, 'ゆうがた', 'また明日ね。帰り道に、雪がひとつ、ふたつ。'],
+  [42, 'よる', 'だれもいない校舎に、あかりがぽつり、ぽつり。'],
+  [53.6, 'サンタ', '月のむこうから、鈴の音がきこえてきた。'],
+  [67.2, 'プレゼント', '教室にも、実験室にも、きみの机にも。'],
+  [79.4, 'せいなるよる', 'メリークリスマス。すてきな夜になりますように。'],
+];
+const TURNS = [16.8, 28.8, 66.6, 78.8];              // 場面の切り替わりでページをめくる
+const $ = (id) => document.getElementById(id), v = $('v'), book = $('book'), nav = $('nav'), leaf = $('leaf'), words = $('words');
+$('count').innerHTML = XMAS.days > 1 ? `クリスマスまで あと<b>${XMAS.days}</b>日` : XMAS.days ? 'あしたは<b>クリスマス</b>' : 'きょうは<b>クリスマス</b>';
+const turn = () => { leaf.classList.remove('turn'); void leaf.offsetWidth; leaf.classList.add('turn'); };
+const btns = P.map(([t, name]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = name; b.onclick = () => { turn(); setTimeout(() => { v.currentTime = t ? t + .6 : 0; last = v.currentTime; v.play(); }, 450); }; nav.append(b); return b; });
+const ctl = document.createElement('button'); ctl.type = 'button'; ctl.className = 'ctl'; nav.prepend(ctl);
+const snd = document.createElement('button'); snd.type = 'button'; snd.className = 'ctl'; nav.append(snd);
+const sync = () => { ctl.textContent = v.ended ? 'もう一度' : v.paused ? 'つづき' : 'とめる'; snd.textContent = v.muted ? '音を出す' : '音を消す'; };
+const toggle = () => v.paused || v.ended ? v.play() : v.pause();
+ctl.onclick = toggle; v.onclick = toggle; snd.onclick = () => { v.muted = !v.muted; };
+['play', 'pause', 'ended', 'volumechange'].forEach((e) => v.addEventListener(e, sync)); sync();
+let cur = -1, last = 0;
+function page(t) {
+  let i = 0; P.forEach((p, k) => { if (t >= p[0]) i = k; });
+  if (i === cur) return; cur = i; btns.forEach((b, k) => b.setAttribute('aria-current', k === i));
+  words.classList.add('out'); setTimeout(() => { words.textContent = P[cur][2]; words.classList.remove('out'); }, 450);
+}
+(function tick() { const t = v.currentTime; if (!v.paused && t > last && t - last < .6) TURNS.forEach((x) => { if (last < x && t >= x) turn(); }); last = t; page(t); requestAnimationFrame(tick); })();
+$('cover').onclick = () => { book.classList.add('opened'); v.play().catch(() => { v.muted = true; v.play().catch(() => {}); }); };
+// 背景の雪
+(() => {
+  const c = $('snow'), g = c.getContext('2d'); if (matchMedia('(prefers-reduced-motion: reduce)').matches) return; let F = [];
+  const fit = () => { c.width = innerWidth; c.height = innerHeight; F = Array.from({ length: Math.round(innerWidth / 14) }, () => ({ x: Math.random() * innerWidth, y: Math.random() * innerHeight, r: 1 + Math.random() * 2.2, s: Math.random() * 6 })); };
+  addEventListener('resize', fit); fit();
+  (function d(n) { g.clearRect(0, 0, c.width, c.height); g.fillStyle = 'rgba(255,255,255,.55)'; for (const f of F) { f.y += .25 + f.r * .22; if (f.y > c.height + 4) { f.y = -4; f.x = Math.random() * c.width; } g.beginPath(); g.arc(f.x + Math.sin(n / 1600 + f.s) * 12, f.y, f.r, 0, 7); g.fill(); } requestAnimationFrame(d); })(0);
+})();
+</script>
+</body>
+</html>

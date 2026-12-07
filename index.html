@@ -237,6 +237,15 @@
   .fallback figcaption { font-size: 13px; margin-top: 6px; }
   body.no-3d .fallback { display: block; }
   body.no-3d #stage, body.no-3d #scroller, body.no-3d .overlay { display: none; }
+  /* クリスマスの絵本の入口（12/25まで。26日から christmas.js が表示しない） */
+  .xmas { position: fixed; z-index: 3; right: 28px; top: 84px; width: 214px; display: block; text-decoration: none; color: #4a3526; background: #fbf3df; border-radius: 8px; padding: 7px 7px 10px; box-shadow: 0 0 0 4px #b3302c, 0 14px 34px rgba(5,10,35,.45); transition: opacity .4s, transform .3s; text-align: center; font-size: 14px; font-weight: 500; line-height: 1.3; }
+  .xmas[hidden] { display: none; }
+  .xmas:hover { transform: translateY(-3px); }
+  .xmas.away { opacity: 0; visibility: hidden; pointer-events: none; }
+  .xmas img { width: 100%; height: auto; aspect-ratio: 16/9; object-fit: cover; border-radius: 4px; display: block; margin-bottom: 7px; }
+  .xmas b { color: #b3302c; font-size: 25px; margin: 0 3px; }
+  .xmas u { display: block; font-size: 13px; margin-top: 2px; text-underline-offset: 3px; }
+  @media (max-width: 720px) { .xmas:not([hidden]) { display: grid; grid-template-columns: 92px 1fr; align-items: center; } .xmas { left: 18px; right: 18px; top: 74px; width: auto; padding: 5px; font-size: 13px; } .xmas img { grid-row: 1 / 3; margin: 0; } .xmas b { font-size: 20px; } .xmas span { align-self: end; } .xmas u { align-self: start; } }
 </style>
 <script data-goatcounter="https://ssh-toyo-ushiku.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
@@ -266,6 +275,18 @@
   <div class="rail" id="rail"></div>
   <div class="chapnav" id="chapnav" aria-label="章へ移動"></div>
 </div>
+
+<a class="xmas" id="xmas" href="christmas.html" hidden><img alt="" width="428" height="241"><span></span><u>クリスマスの絵本をひらく</u></a>
+<script src="christmas.js"></script>
+<script>
+(() => {
+  if (typeof XMAS === 'undefined' || !XMAS.open) return;
+  const a = document.getElementById('xmas'); a.querySelector('img').src = 'assets/christmas/thumb.jpg';
+  a.querySelector('span').innerHTML = XMAS.days > 1 ? `クリスマスまで<br>あと<b>${XMAS.days}</b>日` : XMAS.days ? 'あしたは<b>クリスマス</b>' : 'きょうは<b>クリスマス</b>';
+  if (location.search.includes('xmas=')) a.href += location.search;
+  a.hidden = false; const f = () => a.classList.toggle('away', scrollY > innerHeight * .5); addEventListener('scroll', f, { passive: true }); f();
+})();
+</script>
 
 <button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="menu">MENU</button>
 <nav class="menu" id="menu" aria-label="メニュー">
