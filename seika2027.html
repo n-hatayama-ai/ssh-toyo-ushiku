@@ -103,7 +103,7 @@
   /* 未解禁の章 */
   .lockcard { display: none; }
   .locked .ch-body { filter: blur(14px) grayscale(1); opacity: .35; pointer-events: none; user-select: none; }
-  .locked .photos, .locked .duo { display: none; }
+  .locked .photos, .locked .duo, .locked .fusion { display: none; }
   .locked .lockcard { display: flex; position: absolute; inset: 0; align-items: center; justify-content: center; z-index: 3; }
   .lockcard div { text-align: center; padding: 34px 44px; border: 1px solid var(--line); background: rgba(5,6,7,.72); backdrop-filter: blur(6px); border-radius: 6px; }
   .lockcard b { display: block; font-family: var(--latin); font-weight: 800; font-size: 54px; color: var(--lime); line-height: 1.1; }
@@ -118,8 +118,18 @@
   .in .duo img { transform: none; animation: float 5s ease-in-out infinite; }
   .duo figure:nth-child(2) img { animation-delay: -2.5s; }
   @keyframes float { 50% { transform: translateY(-10px); } }
-  .duo figcaption { margin-top: 18px; font-family: var(--latin); font-weight: 800; font-size: 26px; letter-spacing: .2em; color: var(--lime); }
-  .revealed .duo img { filter: drop-shadow(0 10px 30px rgba(0,0,0,.6)); }
+  .duo figcaption { margin-top: 18px; font-family: var(--latin); font-weight: 800; font-size: clamp(17px, 2.2vw, 26px); letter-spacing: .12em; color: var(--lime); white-space: nowrap; }
+  .revealed .duo img, .revealed .fusion img { filter: drop-shadow(0 10px 30px rgba(0,0,0,.6)); }
+  /* 融合キャラ（フィロっぱ） */
+  .fusion { margin: 10vh auto 0; max-width: 640px; }
+  .fusion .plus { font-family: var(--latin); font-weight: 800; font-size: 15px; letter-spacing: .3em; color: var(--muted); }
+  .fusion .copy { margin: 10px 0 0; }
+  .fusion figure { width: min(56vw, 300px); margin: 5vh auto 0; }
+  .fusion img { width: 100%; filter: brightness(0) drop-shadow(0 0 1px var(--lime)) drop-shadow(0 0 22px rgba(215,255,59,.55)); transition: filter 1.6s var(--ease); }
+  .in .fusion img { animation: float 6s ease-in-out infinite; }
+  .fusion figcaption { margin-top: 18px; font-family: var(--latin); font-weight: 800; font-size: clamp(20px, 2.6vw, 30px); letter-spacing: .12em; color: var(--lime); white-space: nowrap; }
+  .fusion .body { margin: 14px auto 0; }
+  .fusion .say { display: inline-block; margin-top: 14px; font-family: var(--mincho); font-weight: 900; font-size: 17px; border: 1px solid var(--line); border-radius: 999px; padding: 6px 18px; }
 
   /* 開催概要 */
   #info { padding-top: 16vh; padding-bottom: 18vh; }
@@ -282,13 +292,19 @@
   <section id="guide" class="rv" data-shape="cloud" data-a=".5" data-unlock="guide">
     <div class="ch-body wrap">
       <p class="label">SPECIAL GUESTS</p>
-      <h2 class="ch-t split">当日、案内役がやってくる。</h2>
+      <h2 class="ch-t split">当日、|案内役がやってくる。</h2>
       <p class="copy fade" id="guideCopy">ふたりの名前は、まだひみつ。</p>
       <div class="duo">
         <figure><img src="assets/news/chara-philo.png" alt="" id="c1"><figcaption id="n1">???</figcaption></figure>
         <figure><img src="assets/news/chara-numappa.png" alt="" id="c2"><figcaption id="n2">???</figcaption></figure>
       </div>
       <p class="body fade" style="margin:0 auto" id="guideBody">2.27 DEBUT — 発表会の当日に、正体を公開します。</p>
+      <div class="fusion fade">
+        <p class="plus">FUSION</p>
+        <p class="copy" id="fuCopy">ふたりが出会うと……？</p>
+        <figure><img src="assets/news/chara-philoppa.png" alt="" id="c3"><figcaption id="n3">???</figcaption></figure>
+        <p class="body" id="fuBody">「問う」と「確かめる」がひとつになったとき、もうひとりの案内役が現れます。</p>
+      </div>
     </div>
     <div class="lockcard"><div><small>COMING SOON</small><b data-day="guide"></b><p>この章は <span data-day-jp="guide"></span> に公開します</p></div></div>
   </section>
@@ -362,6 +378,10 @@ if (SEIKA.unlocked('reveal')) {   // 当日：キャラクターを公開
   $('#c1').alt = 'フィロ'; $('#c2').alt = 'ぬまっぱ博士';
   $('#guideCopy').textContent = 'フィロと ぬまっぱ博士、デビューしました。';
   $('#guideBody').textContent = '東洋大牛久SSHの案内役として、これから活動を紹介していきます。';
+  $('#n3').textContent = 'フィロっぱ'; $('#c3').alt = 'フィロっぱ';
+  $('#fuCopy').innerHTML = 'ふたりが出会うと、<br>フィロっぱに。';
+  $('#fuBody').textContent = 'フクロウのフィロの「問う」と、カッパのぬまっぱ博士の「確かめる」をひとつにした融合キャラクターです。';
+  $('#fuBody').insertAdjacentHTML('afterend', '<p class="say">「なぜだろうっぱ？」</p>');
 }
 
 /* ---------- 要旨集：assets/seika2027/youshi.pdf を置けば自動でボタンが押せるようになる ---------- */
@@ -372,7 +392,7 @@ fetch($('#dl').getAttribute('href'), { method: 'HEAD', cache: 'no-store' }).then
 }).catch(() => {});
 
 /* ---------- 文字を1文字ずつ ---------- */
-$$('.split').forEach(e => { const t = e.textContent; e.textContent = ''; [...t].forEach((c, i) => { const s = document.createElement('span'); s.className = 'ch'; s.style.setProperty('--i', i); s.textContent = c; e.appendChild(s); }); });
+$$('.split').forEach(e => { const t = e.textContent; e.textContent = ''; [...t].forEach((c, i) => { if (c === '|') { e.appendChild(document.createElement('br')); return; } const s = document.createElement('span'); s.className = 'ch'; s.style.setProperty('--i', i); s.textContent = c; e.appendChild(s); }); });
 $('#mq').innerHTML = (() => { const w = ['QUESTION', 'INQUIRY', 'DATA', 'PHILOSOPHY', 'FIELD', 'SHOWCASE']; const one = w.map((x, i) => `<span class="${i % 2 ? 'o' : ''}">${x}</span><em>／</em>`).join(''); return one + one + one + one; })();
 
 /* ---------- カウントダウン ---------- */
