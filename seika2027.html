@@ -141,6 +141,12 @@
   .notes li { padding: 14px 8px; border-bottom: 1px solid var(--line); font-size: 15px; color: #c9ced2; }
   .notes b { display: inline-block; min-width: 7em; color: var(--fg); }
   .contact { font-size: 16px; }
+  .dl { display: flex; width: fit-content; align-items: center; gap: 12px; margin-top: 12px; padding: 12px 22px; border: 1px solid var(--lime); border-radius: 999px; color: var(--lime); text-decoration: none; font-weight: 700; transition: background .3s, color .3s; }
+  .dl i { font-style: normal; font-family: var(--latin); font-weight: 800; }
+  .dl em { font-style: normal; font-family: var(--mono); font-size: 11px; font-weight: 400; color: #000; background: var(--lime); padding: 1px 8px; border-radius: 3px; }
+  .dl:not(.off):hover { background: var(--lime); color: #000; }
+  .dl.off { border-color: var(--line); color: var(--muted); pointer-events: none; }
+  .dl.off em { background: var(--line); color: var(--muted); }
   .btn { display: inline-flex; gap: 10px; align-items: center; margin-top: 44px; padding: 16px 30px; background: var(--lime); color: #000; font-weight: 700; text-decoration: none; border-radius: 999px; transition: transform .3s var(--ease); }
   .btn:hover { transform: translateY(-3px); }
 
@@ -316,7 +322,8 @@
         <li><b>駐車場</b>校内に駐車スペースはありません。公共交通機関か近隣の有料駐車場をご利用ください。</li>
         <li><b>撮影・SNS</b>発表資料と生徒の個人情報を守るため、許可のない撮影とSNSへの投稿はご遠慮ください。</li>
         <li><b>昼食</b>校内に食堂・売店の営業はありません。</li>
-        <li><b>要旨集</b>当日、受付で配布します。<span class="tbd">事前ダウンロードは準備中</span></li>
+        <li><b>要旨集</b>当日、受付で配布します。事前にダウンロードもできます。
+          <a class="dl off" id="dl" href="assets/seika2027/youshi.pdf" download="SSH探究成果発表会2027_要旨集.pdf" aria-disabled="true"><i>↓</i><span>要旨集（PDF）</span><em>準備中</em></a></li>
       </ul>
 
       <h3 class="info-s">CONTACT</h3>
@@ -356,6 +363,13 @@ if (SEIKA.unlocked('reveal')) {   // 当日：キャラクターを公開
   $('#guideCopy').textContent = 'フィロと ぬまっぱ博士、デビューしました。';
   $('#guideBody').textContent = '東洋大牛久SSHの案内役として、これから活動を紹介していきます。';
 }
+
+/* ---------- 要旨集：assets/seika2027/youshi.pdf を置けば自動でボタンが押せるようになる ---------- */
+fetch($('#dl').getAttribute('href'), { method: 'HEAD', cache: 'no-store' }).then(r => {
+  if (!r.ok) return;
+  const a = $('#dl'); a.classList.remove('off'); a.removeAttribute('aria-disabled');
+  const kb = +r.headers.get('content-length'); a.querySelector('em').textContent = kb ? (kb / 1048576).toFixed(1) + ' MB' : 'PDF';
+}).catch(() => {});
 
 /* ---------- 文字を1文字ずつ ---------- */
 $$('.split').forEach(e => { const t = e.textContent; e.textContent = ''; [...t].forEach((c, i) => { const s = document.createElement('span'); s.className = 'ch'; s.style.setProperty('--i', i); s.textContent = c; e.appendChild(s); }); });
