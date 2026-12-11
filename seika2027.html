@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>探究成果発表会 2027 — TOYO USHIKU SSH</title>
+<meta name="description" content="東洋大学附属牛久中学校・高等学校 SSH 探究成果発表会（2027年2月27日）の特設ページ。">
+<meta property="og:title" content="探究成果発表会 2027 — TOYO USHIKU SSH">
+<meta property="og:description" content="問いの、その先へ。2027年2月27日、1年間の探究の成果を発表します。">
+<meta property="og:url" content="https://n-hatayama-ai.github.io/ssh-toyo-ushiku/seika2027.html">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&family=Zen+Old+Mincho:wght@600;900&family=Plus+Jakarta+Sans:wght@500;800&family=Fragment+Mono&display=swap" rel="stylesheet">
+<style>
+  /* 黒×ライム：紹介ムービー・SNSショートと同じ配色（発表会当日の待ち時間ムービーとそろえる） */
+  :root {
+    --ink: #050607; --ink-2: #0d0f10; --fg: #eef1f3; --muted: #8a8f94; --line: rgba(255,255,255,.12);
+    --lime: #d7ff3b; --gold: #f0b93e;
+    --jp: 'Zen Kaku Gothic New', 'Hiragino Sans', sans-serif; --latin: 'Plus Jakarta Sans', sans-serif;
+    --mono: 'Fragment Mono', Consolas, monospace; --mincho: 'Zen Old Mincho', 'Hiragino Mincho ProN', serif;
+    --ease: cubic-bezier(.16,.84,.24,1);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { background: var(--ink); scroll-behavior: smooth; }
+  body { color: var(--fg); font-family: var(--jp); line-height: 1.9; overflow-x: hidden; }
+  a { color: inherit; }
+  img { display: block; max-width: 100%; }
+
+  #bg { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 0; }
+  #vig { position: fixed; inset: 0; z-index: 1; pointer-events: none; background: radial-gradient(ellipse at center, rgba(0,0,0,0) 50%, rgba(0,0,0,.6) 100%); }
+  main, header, footer { position: relative; z-index: 2; }
+
+  /* 上部 */
+  .bar { position: fixed; top: 0; left: 0; height: 2px; width: 0; background: var(--lime); z-index: 10; }
+  header { position: fixed; top: 0; left: 0; right: 0; z-index: 9; display: flex; justify-content: space-between; align-items: center; padding: 18px 28px; font-family: var(--mono); font-size: 12px; letter-spacing: .16em; color: var(--muted); mix-blend-mode: difference; }
+  header a { text-decoration: none; }
+  header b { color: var(--lime); font-weight: 400; }
+  .draft { position: fixed; right: 16px; bottom: 16px; z-index: 11; font-family: var(--mono); font-size: 11px; letter-spacing: .1em; background: var(--lime); color: #000; padding: 6px 10px; border-radius: 3px; }
+  .draft[hidden] { display: none; }
+
+  section { position: relative; padding: 0 7vw; }
+  .wrap { max-width: 1180px; margin: 0 auto; }
+
+  /* ヒーロー */
+  #hero { min-height: 100vh; display: flex; align-items: flex-end; padding-bottom: 12vh; }
+  .eyebrow { font-family: var(--mono); font-size: 12px; letter-spacing: .3em; color: var(--lime); margin-bottom: 22px; }
+  .catch { font-family: var(--mincho); font-weight: 900; font-size: clamp(22px, 2.6vw, 34px); letter-spacing: .08em; margin-bottom: 10px; }
+  h1 { font-weight: 900; font-size: clamp(48px, 9vw, 132px); line-height: 1; letter-spacing: -.01em; }
+  h1 .ch, .ch-t .ch { display: inline-block; opacity: 0; transform: translateY(.5em) rotateX(-80deg); transform-origin: 50% 100%; }
+  .go h1 .ch, .in .ch-t .ch { animation: rise .9s var(--ease) forwards; animation-delay: calc(var(--i) * 55ms + .2s); }
+  @keyframes rise { to { opacity: 1; transform: none; } }
+  .meta { margin-top: 30px; display: flex; flex-wrap: wrap; gap: 14px 40px; align-items: baseline; opacity: 0; transition: opacity 1.2s 1s; }
+  .go .meta, .go .eyebrow, .go .catch { opacity: 1; }
+  .eyebrow, .catch { opacity: 0; transition: opacity 1.2s .1s; }
+  .date { font-family: var(--latin); font-weight: 800; font-size: clamp(28px, 4vw, 52px); letter-spacing: .02em; }
+  .date small { font-size: .42em; color: var(--lime); margin-left: .4em; letter-spacing: .12em; }
+  .cd { font-family: var(--mono); font-size: 14px; letter-spacing: .14em; color: var(--muted); }
+  .cd b { font-family: var(--latin); font-weight: 800; font-size: 46px; color: var(--fg); letter-spacing: 0; margin: 0 .15em; }
+  .cd span { color: var(--lime); }
+  .cue { position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%); font-family: var(--mono); font-size: 10px; letter-spacing: .3em; color: var(--muted); display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .cue i { width: 1px; height: 40px; background: linear-gradient(var(--lime), transparent); animation: cue 1.8s var(--ease) infinite; transform-origin: top; }
+  @keyframes cue { 0% { transform: scaleY(0); } 60% { transform: scaleY(1); opacity: 1; } 100% { opacity: 0; } }
+
+  /* 流れる帯 */
+  .marquee { overflow: hidden; border-block: 1px solid var(--line); padding: 14px 0; font-family: var(--latin); font-weight: 800; font-size: clamp(22px, 3vw, 40px); letter-spacing: .04em; white-space: nowrap; background: rgba(5,6,7,.5); backdrop-filter: blur(4px); }
+  .marquee div { display: inline-block; animation: mq 40s linear infinite; }
+  .marquee em { font-style: normal; color: var(--lime); margin: 0 .6em; }
+  .marquee .o { color: transparent; -webkit-text-stroke: 1px rgba(255,255,255,.5); }
+  @keyframes mq { to { transform: translateX(-50%); } }
+
+  /* 序章 */
+  #prologue { min-height: 90vh; display: flex; align-items: center; }
+  .prose { font-family: var(--mincho); font-weight: 600; font-size: clamp(20px, 2.4vw, 32px); line-height: 2; max-width: 22em; }
+  .prose .l { display: block; opacity: 0; transform: translateY(24px); filter: blur(8px); transition: all 1.1s var(--ease); transition-delay: calc(var(--i) * .18s); }
+  .in .prose .l { opacity: 1; transform: none; filter: none; }
+
+  /* 章 */
+  .chapter { padding-top: 22vh; padding-bottom: 14vh; }
+  .num { font-family: var(--latin); font-weight: 800; font-size: clamp(120px, 22vw, 300px); line-height: .8; color: transparent; -webkit-text-stroke: 1px rgba(215,255,59,.55); position: absolute; top: 10vh; right: 5vw; pointer-events: none; }
+  .label { font-family: var(--mono); font-size: 12px; letter-spacing: .3em; color: var(--lime); }
+  .ch-t { font-weight: 900; font-size: clamp(40px, 6.5vw, 88px); line-height: 1.1; margin: 10px 0 22px; perspective: 600px; }
+  .copy { font-family: var(--mincho); font-weight: 900; font-size: clamp(22px, 2.8vw, 38px); line-height: 1.6; margin-bottom: 18px; }
+  .body { max-width: 34em; color: #c9ced2; font-size: 16px; }
+  .fade { opacity: 0; transform: translateY(30px); transition: all 1s var(--ease) .35s; }
+  .in .fade { opacity: 1; transform: none; }
+
+  /* 写真：幕が開くように出て、スクロールで少しずれる */
+  .photos { margin-top: 9vh; display: grid; grid-template-columns: repeat(12, 1fr); gap: 2vw; align-items: start; }
+  .ph { position: relative; overflow: hidden; border-radius: 4px; clip-path: inset(100% 0 0 0); transition: clip-path 1.4s var(--ease); background: #111; }
+  .ph.in { clip-path: inset(0 0 0 0); }
+  .ph img { width: 100%; height: 118%; object-fit: cover; will-change: transform; }
+  .ph figcaption { position: absolute; left: 12px; bottom: 10px; font-family: var(--mono); font-size: 11px; letter-spacing: .14em; color: #fff; text-shadow: 0 1px 8px #000; }
+  .p1 { grid-column: 1 / 8; aspect-ratio: 16/10; }
+  .p2 { grid-column: 8 / 13; aspect-ratio: 4/5; margin-top: 14vh; }
+  .p3 { grid-column: 3 / 9; aspect-ratio: 16/10; margin-top: -6vh; }
+  .p4 { grid-column: 9 / 13; aspect-ratio: 1/1; margin-top: 4vh; }
+  .labs { display: flex; gap: 14px; margin-top: 26px; flex-wrap: wrap; }
+  .labs span { border: 1px solid var(--lime); color: var(--lime); font-family: var(--latin); font-weight: 800; font-size: 15px; letter-spacing: .06em; padding: 6px 16px; border-radius: 999px; }
+
+  /* 未解禁の章 */
+  .lockcard { display: none; }
+  .locked .ch-body { filter: blur(14px) grayscale(1); opacity: .35; pointer-events: none; user-select: none; }
+  .locked .photos, .locked .duo { display: none; }
+  .locked .lockcard { display: flex; position: absolute; inset: 0; align-items: center; justify-content: center; z-index: 3; }
+  .lockcard div { text-align: center; padding: 34px 44px; border: 1px solid var(--line); background: rgba(5,6,7,.72); backdrop-filter: blur(6px); border-radius: 6px; }
+  .lockcard b { display: block; font-family: var(--latin); font-weight: 800; font-size: 54px; color: var(--lime); line-height: 1.1; }
+  .lockcard p { font-size: 15px; color: #c9ced2; }
+  .lockcard small { font-family: var(--mono); font-size: 11px; letter-spacing: .3em; color: var(--muted); }
+
+  /* 案内役（キャラクター） */
+  #guide { padding-top: 20vh; padding-bottom: 16vh; text-align: center; }
+  .duo { display: flex; justify-content: center; align-items: flex-end; gap: 6vw; margin: 8vh 0 4vh; }
+  .duo figure { width: min(30vw, 260px); }
+  .duo img { width: 100%; filter: brightness(0) drop-shadow(0 0 1px var(--lime)) drop-shadow(0 0 18px rgba(215,255,59,.45)); transition: filter 1.6s var(--ease), transform 1.6s var(--ease); transform: translateY(20px); }
+  .in .duo img { transform: none; animation: float 5s ease-in-out infinite; }
+  .duo figure:nth-child(2) img { animation-delay: -2.5s; }
+  @keyframes float { 50% { transform: translateY(-10px); } }
+  .duo figcaption { margin-top: 18px; font-family: var(--latin); font-weight: 800; font-size: 26px; letter-spacing: .2em; color: var(--lime); }
+  .revealed .duo img { filter: drop-shadow(0 10px 30px rgba(0,0,0,.6)); }
+
+  /* 開催概要 */
+  #info { padding-top: 16vh; padding-bottom: 18vh; }
+  .info-h { font-family: var(--latin); font-weight: 800; font-size: clamp(36px, 5vw, 64px); margin-bottom: 40px; }
+  dl { display: grid; grid-template-columns: 9em 1fr; border-top: 1px solid var(--line); background: rgba(5,6,7,.6); backdrop-filter: blur(6px); }
+  dt, dd { padding: 22px 8px; border-bottom: 1px solid var(--line); }
+  dt { font-family: var(--mono); font-size: 12px; letter-spacing: .2em; color: var(--lime); padding-top: 26px; }
+  dd { font-size: 17px; }
+  .tbd { display: inline-block; margin-left: 10px; font-family: var(--mono); font-size: 11px; color: var(--muted); border: 1px solid var(--line); padding: 1px 8px; border-radius: 3px; vertical-align: middle; }
+  dd .sub { display: block; margin-top: 4px; font-size: 13px; color: var(--muted); }
+  .info-s { font-family: var(--mono); font-weight: 400; font-size: 12px; letter-spacing: .3em; color: var(--lime); margin: 70px 0 22px; }
+  .tl { list-style: none; position: relative; border-left: 1px solid var(--line); margin-left: 4.6em; }
+  .tl li { position: relative; padding: 0 0 26px 28px; }
+  .tl li::before { content: ''; position: absolute; left: -5px; top: 11px; width: 9px; height: 9px; border-radius: 50%; background: var(--lime); box-shadow: 0 0 12px var(--lime); }
+  .tl time { position: absolute; left: -4.6em; top: 0; width: 4em; text-align: right; font-family: var(--latin); font-weight: 800; font-size: 18px; }
+  .tl b { font-size: 18px; }
+  .tl p { font-size: 14px; color: #c9ced2; }
+  .notes { list-style: none; border-top: 1px solid var(--line); }
+  .notes li { padding: 14px 8px; border-bottom: 1px solid var(--line); font-size: 15px; color: #c9ced2; }
+  .notes b { display: inline-block; min-width: 7em; color: var(--fg); }
+  .contact { font-size: 16px; }
+  .btn { display: inline-flex; gap: 10px; align-items: center; margin-top: 44px; padding: 16px 30px; background: var(--lime); color: #000; font-weight: 700; text-decoration: none; border-radius: 999px; transition: transform .3s var(--ease); }
+  .btn:hover { transform: translateY(-3px); }
+
+  footer { padding: 40px 7vw 60px; border-top: 1px solid var(--line); font-family: var(--mono); font-size: 12px; letter-spacing: .12em; color: var(--muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; background: var(--ink); }
+
+  /* 公開期間外 */
+  #closed { display: none; position: relative; z-index: 2; min-height: 100vh; align-items: center; justify-content: center; text-align: center; padding: 0 8vw; }
+  body.off #closed { display: flex; }
+  body.off main, body.off .marquee { display: none; }
+
+  @media (max-width: 760px) {
+    header { padding: 14px 18px; font-size: 10px; }
+    .photos { grid-template-columns: 1fr 1fr; gap: 12px; }
+    .p1, .p3 { grid-column: 1 / 3; margin-top: 0; }
+    .p2, .p4 { grid-column: auto; margin-top: 0; aspect-ratio: 4/5; }
+    .num { top: 14vh; }
+    dl { grid-template-columns: 1fr; }
+    dt { padding-bottom: 0; border-bottom: 0; }
+    .cd b { font-size: 34px; }
+    .tl { margin-left: 3.8em; } .tl time { left: -3.8em; width: 3.3em; font-size: 15px; }
+    .notes b { display: block; }
+    h1 { font-size: 11.5vw; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    h1 .ch, .ch-t .ch, .prose .l, .fade, .meta, .eyebrow, .catch { opacity: 1 !important; transform: none !important; filter: none !important; }
+    .ph { clip-path: none; }
+  }
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas>
+<div id="vig"></div>
+<div class="bar" id="bar"></div>
+<header>
+  <a href="index.html">← TOYO USHIKU <b>SSH</b></a>
+  <span>INQUIRY SHOWCASE <b>2027</b></span>
+</header>
+<div class="draft" id="draft" hidden>試作（第0段階）</div>
+
+<div id="closed">
+  <div>
+    <p class="eyebrow" style="opacity:1">INQUIRY SHOWCASE 2027</p>
+    <p class="copy" id="closedMsg">このページは 2027年1月27日 に公開します。</p>
+    <a class="btn" href="index.html">SSH特設サイトへ</a>
+  </div>
+</div>
+
+<main>
+  <!-- ヒーロー -->
+  <section id="hero" data-shape="date" data-a="1">
+    <div class="wrap">
+      <p class="eyebrow">TOYO USHIKU SSH — INQUIRY SHOWCASE 2027</p>
+      <p class="catch">問いの、その先へ。</p>
+      <h1 class="split">探究成果発表会</h1>
+      <div class="meta">
+        <p class="date">2027.2.27<small>SAT</small></p>
+        <p class="cd" id="cd">あと<b>--</b>日</p>
+      </div>
+    </div>
+    <div class="cue">SCROLL<i></i></div>
+  </section>
+
+  <div class="marquee" aria-hidden="true"><div id="mq"></div></div>
+
+  <!-- 序章 -->
+  <section id="prologue" class="rv" data-shape="stars" data-a=".7">
+    <div class="wrap">
+      <p class="prose">
+        <span class="l" style="--i:0">1年間、生徒たちは</span>
+        <span class="l" style="--i:1">自分の「問い」を追いかけてきた。</span>
+        <span class="l" style="--i:2">その答えを、ことばにして</span>
+        <span class="l" style="--i:3">届ける日がやってくる。</span>
+      </p>
+    </div>
+  </section>
+
+  <!-- 第1章 -->
+  <section id="ch1" class="chapter rv" data-shape="q" data-a=".9" data-unlock="ch1">
+    <span class="num">01</span>
+    <div class="ch-body wrap">
+      <p class="label">CHAPTER 01 — QUESTION</p>
+      <h2 class="ch-t split">問い</h2>
+      <p class="copy fade">すべては、ひとつの「なぜ？」から。</p>
+      <p class="body fade">身近な違和感、ニュースで見た社会の課題、教室で生まれた素朴な疑問。哲学的に考えることから、探究は始まります。</p>
+      <div class="photos">
+        <figure class="ph p1"><img src="assets/news/inq-sticky.jpg" alt="付箋で問いを整理したホワイトボード" loading="lazy"></figure>
+        <figure class="ph p2"><img src="assets/gallery-soybean.jpg" alt="畑で調査する生徒たち" loading="lazy"></figure>
+        <figure class="ph p3"><img src="assets/news/inq-01.jpg" alt="コンピュータ室での授業" loading="lazy"></figure>
+      </div>
+    </div>
+    <div class="lockcard"><div><small>COMING SOON</small><b data-day="ch1"></b><p>この章は <span data-day-jp="ch1"></span> に公開します</p></div></div>
+  </section>
+
+  <!-- 第2章 -->
+  <section id="ch2" class="chapter rv" data-shape="helix" data-a=".9" data-unlock="ch2">
+    <span class="num">02</span>
+    <div class="ch-body wrap">
+      <p class="label">CHAPTER 02 — INQUIRY</p>
+      <h2 class="ch-t split">探究</h2>
+      <p class="copy fade">調べる。試す。まちがえる。もう一度。</p>
+      <p class="body fade">データを集め、仮説を立て、フィールドへ出る。ふたつのラボを中心に、大学や地域の方々の力も借りながら進めてきました。</p>
+      <div class="labs fade"><span>ICT Lab</span><span>SDGs Lab</span></div>
+      <div class="photos">
+        <figure class="ph p1"><img src="assets/news/inq-00.jpg" alt="白衣で実験する生徒" loading="lazy"></figure>
+        <figure class="ph p2"><img src="assets/gallery-biolab.jpg" alt="生物実験室での実習" loading="lazy"></figure>
+        <figure class="ph p3"><img src="assets/news/x-nagae2026-1.jpg" alt="ナガエツルノゲイトウ駆除活動の集合写真" loading="lazy"></figure>
+        <figure class="ph p4"><img src="assets/gallery-cad.jpg" alt="CADの授業" loading="lazy"></figure>
+      </div>
+    </div>
+    <div class="lockcard"><div><small>COMING SOON</small><b data-day="ch2"></b><p>この章は <span data-day-jp="ch2"></span> に公開します</p></div></div>
+  </section>
+
+  <!-- 第3章 -->
+  <section id="ch3" class="chapter rv" data-shape="globe" data-a=".9" data-unlock="ch3">
+    <span class="num">03</span>
+    <div class="ch-body wrap">
+      <p class="label">CHAPTER 03 — SHOWCASE</p>
+      <h2 class="ch-t split">発表の日へ</h2>
+      <p class="copy fade">その答えを、ことばにする日。</p>
+      <p class="body fade">代表4班の口頭発表と、30件を超えるポスター発表。1年間の探究の成果を、2月27日に発表します。</p>
+      <div class="photos">
+        <figure class="ph p1"><img src="assets/news/x-committee2-1.jpg" alt="運営指導委員会での研究発表" loading="lazy"></figure>
+        <figure class="ph p2"><img src="assets/news/x-tankyuday-1.jpg" alt="ポスター発表" loading="lazy"></figure>
+        <figure class="ph p3"><img src="assets/gallery-sdgsposter.jpg" alt="ポスターの前で説明する生徒" loading="lazy"></figure>
+        <figure class="ph p4"><img src="assets/gallery-hall.jpg" alt="ホールでの講演" loading="lazy"></figure>
+      </div>
+    </div>
+    <div class="lockcard"><div><small>COMING SOON</small><b data-day="ch3"></b><p>この章は <span data-day-jp="ch3"></span> に公開します</p></div></div>
+  </section>
+
+  <!-- 案内役 -->
+  <section id="guide" class="rv" data-shape="cloud" data-a=".5" data-unlock="guide">
+    <div class="ch-body wrap">
+      <p class="label">SPECIAL GUESTS</p>
+      <h2 class="ch-t split">当日、案内役がやってくる。</h2>
+      <p class="copy fade" id="guideCopy">ふたりの名前は、まだひみつ。</p>
+      <div class="duo">
+        <figure><img src="assets/news/chara-philo.png" alt="" id="c1"><figcaption id="n1">???</figcaption></figure>
+        <figure><img src="assets/news/chara-numappa.png" alt="" id="c2"><figcaption id="n2">???</figcaption></figure>
+      </div>
+      <p class="body fade" style="margin:0 auto" id="guideBody">2.27 DEBUT — 発表会の当日に、正体を公開します。</p>
+    </div>
+    <div class="lockcard"><div><small>COMING SOON</small><b data-day="guide"></b><p>この章は <span data-day-jp="guide"></span> に公開します</p></div></div>
+  </section>
+
+  <!-- 開催概要 -->
+  <section id="info" class="rv" data-shape="date" data-a=".35">
+    <div class="wrap">
+      <p class="label">INFORMATION</p>
+      <h2 class="info-h">開催概要</h2>
+      <dl class="fade">
+        <dt>DATE</dt><dd>2027年2月27日（土）9:45〜13:00<small class="sub">受付 9:30〜</small></dd>
+        <dt>PLACE</dt><dd>東洋大学附属牛久中学校・高等学校<small class="sub">講堂・3号館3階フロア</small></dd>
+        <dt>PRESENT</dt><dd>口頭発表 代表4班 ／ ポスター発表 30件以上<small class="sub">口頭発表の班は決まり次第お知らせします。</small></dd>
+        <dt>ENTRY</dt><dd>教育関係者の方は、ご案内状の参加フォームからお申し込みください。<small class="sub">保護者の方は、発表・見学するコースの生徒の保護者が対象です。</small></dd>
+      </dl>
+
+      <h3 class="info-s">PROGRAM</h3>
+      <ol class="tl fade">
+        <li><time>9:30</time><div><b>受付</b><p>保護者の方は講堂へ。教育関係者の方はレクチャールームへ。</p></div></li>
+        <li><time>9:45</time><div><b>開会行事</b><p>学校長挨拶・来賓紹介・来賓代表挨拶</p></div></li>
+        <li><time>10:15</time><div><b>口頭発表</b><p>代表4班（発表10分＋質疑応答）</p></div></li>
+        <li><time>11:15</time><div><b>移動・休憩</b></div></li>
+        <li><time>11:30</time><div><b>ポスター発表</b><p>15分×4ラウンド（発表5分・質疑5分・入れ替え5分）。5教室と講堂前の6か所で、聞きたい発表を選んで回れます。</p></div></li>
+        <li><time>12:40</time><div><b>指導講評・閉会行事</b><p>運営指導委員長講評</p></div></li>
+        <li><time>13:00</time><div><b>解散</b><p>スクールバス 13:10〜14:10（10分おきに発車）</p></div></li>
+      </ol>
+
+      <h3 class="info-s">NOTES</h3>
+      <ul class="notes fade">
+        <li><b>持ち物</b>上履き、下足袋、筆記用具、参加証（申込完了メールの画面または印刷物）</li>
+        <li><b>駐車場</b>校内に駐車スペースはありません。公共交通機関か近隣の有料駐車場をご利用ください。</li>
+        <li><b>撮影・SNS</b>発表資料と生徒の個人情報を守るため、許可のない撮影とSNSへの投稿はご遠慮ください。</li>
+        <li><b>昼食</b>校内に食堂・売店の営業はありません。</li>
+        <li><b>要旨集</b>当日、受付で配布します。<span class="tbd">事前ダウンロードは準備中</span></li>
+      </ul>
+
+      <h3 class="info-s">CONTACT</h3>
+      <p class="contact fade">東洋大学附属牛久高等学校 SSH推進　TEL <a href="tel:0298720350">029-872-0350</a></p>
+      <a class="btn" href="index.html">SSH特設サイトへ →</a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <span>© TOYO UNIV. USHIKU JUNIOR &amp; SENIOR HIGH SCHOOL — SSH</span>
+  <span>INQUIRY SHOWCASE 2027</span>
+</footer>
+
+<script src="seika.js"></script>
+<script>
+(() => {
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+if (local) $('#draft').hidden = false;
+
+/* ---------- 公開期間 ---------- */
+const WD = ['日','月','火','水','木','金','土'];
+const md = d => { const t = new Date(d + 'T00:00:00+09:00'); return [t.getMonth() + 1, t.getDate(), WD[t.getDay()]]; };
+if (!SEIKA.open) {
+  document.body.classList.add('off');
+  if (SEIKA.today > SEIKA.CLOSE) $('#closedMsg').textContent = '探究成果発表会は終了しました。ご覧いただきありがとうございました。';
+}
+$$('[data-unlock]').forEach(s => { if (!SEIKA.unlocked(s.dataset.unlock)) s.classList.add('locked'); });
+$$('[data-day]').forEach(e => { const [m, d] = md(SEIKA.UNLOCK[e.dataset.day]); e.textContent = m + '.' + String(d).padStart(2, '0'); });
+$$('[data-day-jp]').forEach(e => { const [m, d, w] = md(SEIKA.UNLOCK[e.dataset.dayJp]); e.textContent = `${m}月${d}日（${w}）`; });
+if (SEIKA.unlocked('reveal')) {   // 当日：キャラクターを公開
+  $('#guide').classList.add('revealed');
+  $('#n1').textContent = 'フィロ'; $('#n2').textContent = 'ぬまっぱ博士';
+  $('#c1').alt = 'フィロ'; $('#c2').alt = 'ぬまっぱ博士';
+  $('#guideCopy').textContent = 'フィロと ぬまっぱ博士、デビューしました。';
+  $('#guideBody').textContent = '東洋大牛久SSHの案内役として、これから活動を紹介していきます。';
+}
+
+/* ---------- 文字を1文字ずつ ---------- */
+$$('.split').forEach(e => { const t = e.textContent; e.textContent = ''; [...t].forEach((c, i) => { const s = document.createElement('span'); s.className = 'ch'; s.style.setProperty('--i', i); s.textContent = c; e.appendChild(s); }); });
+$('#mq').innerHTML = (() => { const w = ['QUESTION', 'INQUIRY', 'DATA', 'PHILOSOPHY', 'FIELD', 'SHOWCASE']; const one = w.map((x, i) => `<span class="${i % 2 ? 'o' : ''}">${x}</span><em>／</em>`).join(''); return one + one + one + one; })();
+
+/* ---------- カウントダウン ---------- */
+const T = Date.parse(SEIKA.EVENT + 'T09:45:00+09:00');   // 開会 9:45（要項1211版）
+function tick() {
+  const el = $('#cd');
+  if (SEIKA.preview) {   // 日付を指定して確認しているときは日数だけ
+    el.innerHTML = SEIKA.days > 0 ? `あと<b>${SEIKA.days}</b>日` : SEIKA.days === 0 ? '<span>本日開催</span>' : '<span>ご来場ありがとうございました</span>';
+    return;
+  }
+  const r = T - Date.now();
+  if (r <= 0) { el.innerHTML = SEIKA.days === 0 ? '<span>本日開催</span>' : '<span>ご来場ありがとうございました</span>'; return; }
+  const d = Math.floor(r / 864e5), h = Math.floor(r / 36e5) % 24, m = Math.floor(r / 6e4) % 60, s = Math.floor(r / 1e3) % 60;
+  const z = n => String(n).padStart(2, '0');
+  el.innerHTML = `あと<b>${d}</b>日 <span>${z(h)}:${z(m)}:${z(s)}</span>`;
+}
+tick(); setInterval(tick, 1000);
+
+/* ---------- 画面に入ったら出す ---------- */
+setTimeout(() => $('#hero').classList.add('go'), 60);
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .18 });
+$$('.rv').forEach(e => io.observe(e));
+// 写真は clip-path で隠しているので IntersectionObserver が反応しない → 位置で判定
+let phs = $$('.ph');
+function showPhotos() { phs = phs.filter(f => { if (f.getBoundingClientRect().top < innerHeight * .88) { f.classList.add('in'); return false; } return true; }); }
+
+/* ---------- 粒子の背景（紹介ムービーの描き方をスクロール用に軽くしたもの） ---------- */
+const cv = $('#bg'), g = cv.getContext('2d');
+const mobile = innerWidth < 760;
+const N = mobile ? 1600 : 4200, F = 1100;
+let W, H, DPR, K, OX;
+function rnd(seed) { let s = seed >>> 0; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
+const R = rnd(7);
+const P = []; for (let i = 0; i < N; i++) P.push({ r1: R(), r2: R(), r3: R(), r4: R(), d: R() * .9, lime: R() < .22 });
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), lerp = (a, b, k) => a + (b - a) * k;
+const eio = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const rotY = (p, a) => { const c = Math.cos(a), s = Math.sin(a); return [p[0] * c + p[2] * s, p[1], -p[0] * s + p[2] * c]; };
+const rotX = (p, a) => { const c = Math.cos(a), s = Math.sin(a); return [p[0], p[1] * c - p[2] * s, p[1] * s + p[2] * c]; };
+function sample(txt, font, step) {
+  const c = document.createElement('canvas'); c.width = 1600; c.height = 700; const x = c.getContext('2d');
+  x.fillStyle = '#fff'; x.font = font; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(txt, 800, 350);
+  const d = x.getImageData(0, 0, 1600, 700).data, pts = [];
+  for (let y = 0; y < 700; y += step) for (let X = 0; X < 1600; X += step) if (d[(y * 1600 + X) * 4 + 3] > 128) pts.push([X - 800, y - 350]);
+  for (let i = pts.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [pts[i], pts[j]] = [pts[j], pts[i]]; }
+  return pts;
+}
+let DATE = [[0, 0]], Q = [[0, 0]];
+const SH = {
+  stars(p, i, t) { const D = 60 * t, depth = 4000; const z = ((p.r3 * depth - D) % depth + depth) % depth - F + 60; return [(p.r1 - .5) * 4200, (p.r2 - .5) * 2600, z]; },
+  cloud(p, i, t) { let q = [(p.r1 - .5) * 3600, (p.r2 - .5) * 2200, (p.r3 - .5) * 2600 + 600]; q[1] += Math.sin(t * .4 + p.r4 * 9) * 30; return rotY(q, t * .02); },
+  date(p, i, t) { const q = DATE[i % DATE.length]; return rotY([q[0] * .9, q[1] * .9 - (mobile ? 260 : 120), (p.r3 - .5) * 50], Math.sin(t * .45) * .22); },
+  q(p, i, t) { const s = Q[i % Q.length]; return rotY([s[0] * 1.1, s[1] * 1.1, (p.r3 - .5) * 60], Math.sin(t * .5) * .5); },
+  helix(p, i, t) { const L = 1500, u = p.r1, str = i % 3, r = 190; let x = (u - .5) * L, y, z;
+    if (str < 2) { const a = u * Math.PI * 6 + t * .9 + str * Math.PI; y = Math.cos(a) * r; z = Math.sin(a) * r; }
+    else { const k = Math.floor(u * 50) / 50, a = k * Math.PI * 6 + t * .9, m = p.r2 * 2 - 1; x = (k - .5) * L; y = Math.cos(a) * r * m; z = Math.sin(a) * r * m; }
+    return rotY(rotX([x, y + (p.r4 - .5) * 14, z + (p.r3 - .5) * 14], .35), .9 + Math.sin(t * .2) * .2); },
+  globe(p, i, t) { const k = i + .5, ph = Math.acos(1 - 2 * k / N), th = Math.PI * (1 + Math.sqrt(5)) * k; let q = [Math.sin(ph) * Math.cos(th) * 380, Math.cos(ph) * 380, Math.sin(ph) * Math.sin(th) * 380]; return rotX(rotY(q, t * .3), .25); },
+};
+let cur = 'stars', prev = 'stars', t0 = -10, alpha = .7, alphaFrom = .7, alphaTo = .7;
+function resize() {
+  DPR = Math.min(devicePixelRatio || 1, 1.5); W = innerWidth; H = innerHeight;
+  cv.width = W * DPR; cv.height = H * DPR; g.setTransform(DPR, 0, 0, DPR, 0, 0);
+  K = Math.min(W / 1600, H / 900) * (mobile ? 1.5 : 1); OX = mobile ? 0 : W * .2;
+}
+resize(); addEventListener('resize', resize);
+const proj = (x, y, z) => { const s = F / (F + z); return [W / 2 + OX + x * s * K, H / 2 + y * s * K, s]; };
+function setShape(name, a) { if (name === cur) return; prev = cur; cur = name; t0 = performance.now() / 1000; alphaFrom = alpha; alphaTo = a; }
+function draw(t) {
+  g.globalCompositeOperation = 'source-over'; g.fillStyle = '#050607'; g.fillRect(0, 0, W, H);
+  const gr = g.createRadialGradient(W / 2 + OX, H * .55, 40, W / 2 + OX, H / 2, Math.max(W, H) * .7);
+  gr.addColorStop(0, 'rgba(40,52,30,.35)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+  const since = t - t0, TR = 2.2;
+  alpha = lerp(alphaFrom, alphaTo, eio(clamp(since / TR)));
+  g.globalCompositeOperation = 'lighter';
+  const fa = SH[prev], fb = SH[cur];
+  for (let i = 0; i < N; i++) {
+    const p = P[i]; const q = eio(clamp((since - p.d * TR * .5) / (TR * .6)));
+    const b = fb(p, i, t); const a = q < 1 ? fa(p, i, t) : b;
+    const x = lerp(a[0], b[0], q), y = lerp(a[1], b[1], q), z = lerp(a[2], b[2], q);
+    if (z < -F + 40) continue;
+    const s = proj(x, y, z); if (s[0] < -20 || s[0] > W + 20 || s[1] < -20 || s[1] > H + 20) continue;
+    const sz = Math.min(3.4, 1.2 * s[2] + .3) * (mobile ? .9 : 1);
+    const al = alpha * clamp(s[2] * .9) * (.55 + .45 * p.r4);
+    g.fillStyle = p.lime ? `rgba(215,255,59,${al})` : `rgba(235,240,245,${al})`;
+    g.fillRect(s[0] - sz / 2, s[1] - sz / 2, sz, sz);
+  }
+}
+// どの節が画面の中央にあるかで形を決める
+const secs = $$('[data-shape]');
+function pick() {
+  const mid = innerHeight / 2; let best = secs[0], bd = 1e9;
+  for (const s of secs) { const r = s.getBoundingClientRect(); const d = r.top <= mid && r.bottom >= mid ? 0 : Math.min(Math.abs(r.top - mid), Math.abs(r.bottom - mid)); if (d < bd) { bd = d; best = s; } }
+  const locked = best.classList.contains('locked');
+  setShape(locked ? 'cloud' : best.dataset.shape, (locked ? .4 : +best.dataset.a) * (mobile ? .55 : 1));
+}
+// 写真の少しのずれ（パララックス）と進捗バー
+const imgs = $$('.ph img');
+function onScroll() {
+  showPhotos();
+  const h = document.documentElement; $('#bar').style.width = (h.scrollTop / (h.scrollHeight - innerHeight) * 100) + '%';
+  if (!RM) for (const im of imgs) { const r = im.parentElement.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) continue; const k = (r.top + r.height / 2 - innerHeight / 2) / innerHeight; im.style.transform = `translateY(${(-8 + k * 10).toFixed(2)}%)`; }
+  pick();
+}
+addEventListener('scroll', onScroll, { passive: true });
+
+document.fonts.load('800 400px "Plus Jakarta Sans"').then(() => {
+  const st = mobile ? 9 : 6;
+  DATE = sample('2.27', '800 400px "Plus Jakarta Sans", sans-serif', st);
+  Q = sample('?', '800 560px "Plus Jakarta Sans", sans-serif', mobile ? 6 : 4);
+}).finally(() => {
+  onScroll();  // 最初は星（cur='stars'）から、いま見えている節の形へ集まる
+  if (RM) { t0 = -100; draw(0); addEventListener('scroll', () => { t0 = -100; requestAnimationFrame(() => draw(0)); }, { passive: true }); return; }
+  const loop = ms => { draw(ms / 1000); requestAnimationFrame(loop); };
+  requestAnimationFrame(loop);
+});
+})();
+</script>
+</body>
+</html>
