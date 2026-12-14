@@ -136,6 +136,9 @@
   .lockcard .cx details { margin-top: 12px; font-size: 12px; color: #9aa0a5; }
   .lockcard .cx summary { cursor: pointer; font-family: var(--mono); letter-spacing: .2em; font-size: 11px; color: var(--muted); }
   .lockcard .cx details p { font-size: 12px; margin-top: 6px; line-height: 1.7; color: #9aa0a5; }
+  .lockcard .cx-tbl { display: grid; grid-template-columns: repeat(2, auto auto); justify-content: center; gap: 4px 8px; margin: 10px auto 0; max-width: 340px; text-align: left; font-size: 12px; border: 0; background: none; backdrop-filter: none; }
+  .lockcard .cx-tbl dt { font-family: var(--mono); font-size: 12px; font-weight: 700; letter-spacing: 0; color: var(--lime); padding: 0; border: 0; }
+  .lockcard .cx-tbl dd { font-size: 12px; color: #b9bec2; margin: 0 14px 0 0; padding: 0; border: 0; white-space: nowrap; }
   .lockcard .cx-m { min-height: 1.6em; margin-top: 10px; font-size: 13px; color: var(--lime); }
   .lockcard .cx-m.ng { color: #ff8a7a; }
   .cx.shake { animation: cxs .4s; }
@@ -149,6 +152,7 @@
     .lockcard > div { padding: 26px 18px; }
     .lockcard .cx-q { font-size: 19px; letter-spacing: .06em; }
     .lockcard .cx input { width: 9em; }
+    .locked.has-cx { min-height: max(100vh, 940px); }
   }
 
   /* 案内役（キャラクター） */
@@ -444,7 +448,9 @@ $$('[data-day-jp]').forEach(e => { const [m, d, w] = md(SEIKA.UNLOCK[e.dataset.d
 const CIPHERS = {
   ch2:   { from: 'ch1', no: '01', name: '遺伝暗号', q: 'UGG · CAU · UAU',
            p: 'このmRNAが指定するアミノ酸を、1文字表記でつなげて読んでください。',
-           hint: 'コドン表で3塩基ずつアミノ酸に。アミノ酸の1文字表記（例：グリシン＝G）をつなげると、英単語が現れます。',
+           hint: 'コドン表で3塩基ずつアミノ酸に。アミノ酸の1文字表記をつなげると、英単語が現れます。',
+           tbl: [['G', 'グリシン'], ['A', 'アラニン'], ['C', 'システイン'], ['F', 'フェニルアラニン'], ['H', 'ヒスチジン'], ['K', 'リシン'],
+                 ['L', 'ロイシン'], ['S', 'セリン'], ['T', 'トレオニン'], ['W', 'トリプトファン'], ['Y', 'チロシン'], ['M', 'メチオニン']],
            h: '6485dfe6d5baf523308131bed0c323d6f7f76e3fbf9c5a69a74da8c080aed7cb' },
   ch3:   { from: 'ch2', no: '02', name: '周期表', q: '16 · 1 · 8 · 74 · 20 · 34',
            p: '原子番号を元素記号に置きかえて、つなげて読んでください。',
@@ -477,6 +483,11 @@ Object.entries(CIPHERS).forEach(([id, c]) => {
   box.querySelector('.cx-q').textContent = c.q;
   box.querySelector('.cx-p').textContent = c.p;
   box.querySelector('details p').textContent = c.hint;
+  if (c.tbl) {
+    const t = document.createElement('dl'); t.className = 'cx-tbl';
+    c.tbl.forEach(([k, v]) => { const d1 = document.createElement('dt'), d2 = document.createElement('dd'); d1.textContent = k; d2.textContent = v; t.append(d1, d2); });
+    box.querySelector('details').appendChild(t);
+  }
   sec.querySelector('.lockcard > div').appendChild(box); sec.classList.add('has-cx');
   const msg = box.querySelector('.cx-m'), inp = box.querySelector('input');
   box.querySelector('form').addEventListener('submit', async ev => {
