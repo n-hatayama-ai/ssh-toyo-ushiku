@@ -128,10 +128,13 @@
   .lockcard .cx-t { font-family: var(--mono); font-size: 11px; letter-spacing: .26em; color: var(--lime); }
   .lockcard .cx-q { display: block; margin: 14px 0 10px; font-family: var(--mono); font-size: 26px; letter-spacing: .12em; color: var(--fg); word-break: break-all; }
   .lockcard .cx-p { font-size: 13px; line-height: 1.7; color: #b9bec2; }
-  .lockcard .cx form { display: flex; gap: 8px; justify-content: center; margin-top: 14px; }
-  .lockcard .cx input { all: unset; box-sizing: border-box; width: 11em; padding: 10px 14px; border: 1px solid var(--line); border-radius: 999px; background: rgba(255,255,255,.04); font-family: var(--mono); font-size: 16px; letter-spacing: .16em; text-transform: uppercase; color: var(--fg); text-align: center; }
-  .lockcard .cx input:focus { border-color: var(--lime); }
-  .lockcard .cx button { all: unset; cursor: pointer; padding: 10px 18px; border-radius: 999px; background: var(--lime); color: #000; font-weight: 700; font-size: 14px; }
+  .lockcard .cx form { display: flex; flex-direction: column; align-items: center; gap: 10px; margin: 18px auto 0; max-width: 300px; }
+  .lockcard .cx-l { font-size: 13px; font-weight: 700; color: var(--fg); letter-spacing: .04em; white-space: nowrap; }
+  .lockcard .cx input { all: unset; box-sizing: border-box; width: 100%; padding: 14px 16px; border: 2px solid rgba(215,255,59,.55); border-radius: 10px; background: rgba(255,255,255,.08); font-family: var(--mono); font-size: 22px; font-weight: 700; letter-spacing: .3em; text-transform: uppercase; color: var(--fg); text-align: center; cursor: text; }
+  .lockcard .cx input::placeholder { color: #5d6266; letter-spacing: .35em; font-weight: 400; }
+  .lockcard .cx input:focus { border-color: var(--lime); background: rgba(215,255,59,.08); box-shadow: 0 0 0 4px rgba(215,255,59,.15); }
+  .lockcard .cx button { all: unset; box-sizing: border-box; width: 100%; text-align: center; cursor: pointer; padding: 12px 18px; border-radius: 10px; background: var(--lime); color: #000; font-weight: 800; font-size: 15px; letter-spacing: .08em; }
+  .lockcard .cx button:hover { filter: brightness(1.08); }
   .lockcard .cx button:focus-visible { outline: 1px dashed var(--lime); outline-offset: 3px; }
   .lockcard .cx details { margin-top: 12px; font-size: 12px; color: #9aa0a5; }
   .lockcard .cx summary { cursor: pointer; font-family: var(--mono); letter-spacing: .2em; font-size: 11px; color: var(--muted); }
@@ -152,7 +155,6 @@
   @media (max-width: 760px) {
     .lockcard > div { padding: 26px 18px; }
     .lockcard .cx-q { font-size: 19px; letter-spacing: .06em; }
-    .lockcard .cx input { width: 9em; }
     .locked.has-cx { min-height: max(100vh, 940px); }
   }
 
@@ -447,18 +449,18 @@ $$('[data-day-jp]').forEach(e => { const [m, d, w] = md(SEIKA.UNLOCK[e.dataset.d
    解くと、その章をこのブラウザでひと足先に公開（localStorage に記録）。
    答えはページに書かず、'seika2027:' + 答え の SHA-256 だけを置いて照合する。 */
 const CIPHERS = {
-  ch2:   { from: 'ch1', no: '01', name: '遺伝暗号', q: 'UGG · CAU · UAU',
+  ch2:   { from: 'ch1', no: '01', len: 3, name: '遺伝暗号', q: 'UGG · CAU · UAU',
            p: 'このmRNAが指定するアミノ酸を、1文字表記でつなげて読んでください。',
            hint: 'コドン表で3塩基ずつアミノ酸に。アミノ酸の1文字表記をつなげると、英単語が現れます。',
            note: '※1文字表記は、国際純正・応用化学連合（IUPAC）と国際生化学分子生物学連合（IUBMB）が定めた国際標準の記号で、タンパク質の配列データベースなどで使われています。頭文字が重なるものには別の文字が割り当てられています（例：フェニルアラニン＝F、リシン＝K）。',
            tbl: [['G', 'グリシン'], ['A', 'アラニン'], ['C', 'システイン'], ['F', 'フェニルアラニン'], ['H', 'ヒスチジン'], ['K', 'リシン'],
                  ['L', 'ロイシン'], ['S', 'セリン'], ['T', 'トレオニン'], ['W', 'トリプトファン'], ['Y', 'チロシン'], ['M', 'メチオニン']],
            h: '6485dfe6d5baf523308131bed0c323d6f7f76e3fbf9c5a69a74da8c080aed7cb' },
-  ch3:   { from: 'ch2', no: '02', name: '周期表', q: '16 · 1 · 8 · 74 · 20 · 34',
+  ch3:   { from: 'ch2', no: '02', len: 8, name: '周期表', q: '16 · 1 · 8 · 74 · 20 · 34',
            p: '原子番号を元素記号に置きかえて、つなげて読んでください。',
            hint: '74はタングステン。元素記号は1文字とはかぎりません。',
            h: '99e5b32072f4664ddbf0daeb8130c53b49712ed0eb0876c5cea74b2524338f92' },
-  guide: { from: 'ch3', no: '03', name: '二進数', q: '00100 00101 00010 10101 10100',
+  guide: { from: 'ch3', no: '03', len: 5, name: '二進数', q: '00100 00101 00010 10101 10100',
            p: 'A＝00001、B＝00010 … として、アルファベットに直してください。',
            hint: '5けたの二進数を10進数にして、1→A、2→B、…、26→Z。',
            h: '213f0ef02c29b7a1843ab2e756ae6ef6603314fe96aea1420278a6a2e511f026' },
@@ -480,7 +482,9 @@ Object.entries(CIPHERS).forEach(([id, c]) => {
   const box = document.createElement('div'); box.className = 'cx';
   box.innerHTML = `<p class="cx-t">CIPHER ${c.no}｜${c.name}<br>待ちきれない人へ</p>
     <code class="cx-q"></code><p class="cx-p"></p>
-    <form><input type="text" aria-label="暗号の答え" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="20"><button type="submit">解読</button></form>
+    <form><label class="cx-l" for="cx-${id}">▼ 答えを入力（英字${c.len}文字）</label>
+      <input type="text" id="cx-${id}" placeholder="${'_'.repeat(c.len)}" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="20" enterkeyhint="go">
+      <button type="submit">解読する →</button></form>
     <details><summary>HINT</summary><p></p></details>
     <p class="cx-m" aria-live="polite">解けたら、この章をひと足先に公開します。</p>`;
   box.querySelector('.cx-q').textContent = c.q;
