@@ -160,6 +160,25 @@
 
   /* 案内役（キャラクター） */
   #guide { padding-top: 20vh; padding-bottom: 16vh; text-align: center; }
+  /* 問いの星図 */
+  #stars { padding-top: 20vh; padding-bottom: 12vh; }
+  .sky { position: relative; margin-top: 26px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .sky canvas { display: block; width: 100%; touch-action: pan-y; cursor: crosshair; }
+  .tip { position: absolute; z-index: 2; width: min(300px, 80vw); box-sizing: border-box; padding: 12px 14px; background: rgba(5,6,7,.92); border: 1px solid var(--line); border-radius: 8px; font-size: 14px; line-height: 1.6; pointer-events: none; transform: translate(-50%, calc(-100% - 16px)); box-shadow: 0 10px 30px rgba(0,0,0,.6); }
+  .tip small { display: block; font-family: var(--mono); font-size: 10px; letter-spacing: .16em; margin-bottom: 4px; }
+  .tip.below { transform: translate(-50%, 16px); }
+  .sky-sample { position: absolute; right: 8px; top: 8px; font-family: var(--mono); font-size: 11px; letter-spacing: .1em; color: #000; background: var(--gold); padding: 3px 8px; border-radius: 4px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 30px; }
+  .legend button { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; font-size: 13px; color: #c9ced2; transition: opacity .3s, border-color .3s; }
+  .legend button i { width: 8px; height: 8px; border-radius: 50%; }
+  .legend button[aria-pressed="true"] { border-color: currentColor; color: var(--fg); }
+  .legend.filtering button[aria-pressed="false"] { opacity: .4; }
+  .legend button:focus-visible { outline: 1px dashed var(--lime); outline-offset: 3px; }
+  .sky-note { margin-top: 14px; font-size: 12px; line-height: 1.8; color: #868c91; max-width: 60em; }
+  .sky-list { margin-top: 18px; font-size: 13px; color: #b9bec2; }
+  .sky-list summary { cursor: pointer; font-family: var(--mono); font-size: 11px; letter-spacing: .2em; color: var(--muted); }
+  .sky-list h4 { margin: 16px 0 6px; font-size: 13px; }
+  .sky-list li { margin-left: 1.4em; line-height: 1.8; }
   .duo { display: flex; justify-content: center; align-items: flex-end; gap: 6vw; margin: 8vh 0 4vh; }
   .duo figure { width: min(30vw, 260px); }
   .duo img { width: 100%; filter: brightness(0) drop-shadow(0 0 1px var(--lime)) drop-shadow(0 0 18px rgba(215,255,59,.45)); transition: filter 1.6s var(--ease), transform 1.6s var(--ease); transform: translateY(20px); }
@@ -348,6 +367,24 @@
     <div class="lockcard"><div><small>COMING SOON</small><b data-day="ch3"></b><p>この章は <span data-day-jp="ch3"></span> に公開します</p></div></div>
   </section>
 
+  <!-- 問いの星図（テーマ一覧が assets/seika2027/themes.json にあるときだけ出る） -->
+  <section id="stars" class="rv" data-shape="stars" data-a=".15" hidden>
+    <div class="wrap">
+      <p class="label">CONSTELLATION — MAP OF QUESTIONS</p>
+      <h2 class="ch-t split">問いの、星座。</h2>
+      <p class="copy fade" id="skyCopy">30を超える問いが、ひとつの星空に。</p>
+      <p class="body fade">ひとつの星が、ひとつの研究テーマ。近くにある星ほど、似た問いです。星にふれると、テーマが見えます。</p>
+      <div class="legend fade" id="legend" role="group" aria-label="分野で絞り込む"></div>
+      <div class="sky" id="sky">
+        <canvas id="skyc" aria-hidden="true"></canvas>
+        <div class="tip" id="tip" hidden></div>
+        <p class="sky-sample" id="skySample" hidden>試作：仮のテーマで表示しています</p>
+      </div>
+      <p class="sky-note fade">※星の位置は、テーマの文章どうしの似かたをコンピュータで計算して決めています（文字の並びの重なりから類似度を出し、多次元尺度構成法で平面に配置）。実線は同じ分野の近い問いを、点線は分野をこえて似ている問いを結んだものです。輪のある大きな星は口頭発表です。</p>
+      <details class="sky-list"><summary>テーマの一覧を文字で見る</summary><div id="skyList"></div></details>
+    </div>
+  </section>
+
   <!-- 案内役 -->
   <section id="guide" class="rv" data-shape="cloud" data-a=".5" data-unlock="guide">
     <div class="ch-body wrap">
@@ -526,6 +563,85 @@ if (SEIKA.unlocked('reveal')) {   // 当日：キャラクターを公開
   $('#fuBody').textContent = 'フクロウのフィロの「問う」と、カッパのぬまっぱ博士の「確かめる」をひとつにした融合キャラクターです。';
   $('#fuBody').insertAdjacentHTML('afterend', '<p class="say">「なぜだろうっぱ？」</p>');
 }
+
+/* ---------- 問いの星図：themes.json（build_stars.py で作る）があれば表示。ローカルでは無いときサンプルで表示 ---------- */
+(async () => {
+  let data = null, sample = false;
+  try { const r = await fetch('assets/seika2027/themes.json', { cache: 'no-store' }); if (r.ok) data = await r.json(); } catch (e) {}
+  if (!data && local) { try { const r = await fetch('assets/seika2027/_themes_sample.json', { cache: 'no-store' }); if (r.ok) { data = await r.json(); sample = true; } } catch (e) {} }
+  if (!data || !data.stars || !data.stars.length) return;
+  const sec = $('#stars'); sec.hidden = false; $('#skySample').hidden = !sample;
+  const COL = ['#d7ff3b', '#f0b93e', '#5ee3ff', '#ff7ab6', '#a98bff', '#6dffb0', '#ff9f5a', '#9fd3ff'];
+  const st = data.stars, F = data.fields, N = st.length;
+  $('#skyCopy').textContent = `${N}の問いが、ひとつの星空に。`;
+  // 分野のボタン（押すとその分野だけ明るく）
+  let sel = -1;
+  const lg = $('#legend');
+  F.forEach((f, k) => { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-pressed', 'false'); b.style.color = COL[k % COL.length];
+    b.innerHTML = '<i></i><span></span>'; b.querySelector('i').style.background = COL[k % COL.length]; b.querySelector('span').textContent = `${f}（${st.filter(x => x.f === k).length}）`;
+    b.addEventListener('click', () => { sel = sel === k ? -1 : k; [...lg.children].forEach((c, j) => c.setAttribute('aria-pressed', String(j === sel))); lg.classList.toggle('filtering', sel >= 0); hideTip(); });
+    lg.appendChild(b); });
+  // 文字の一覧
+  $('#skyList').innerHTML = F.map((f, k) => `<h4 style="color:${COL[k % COL.length]}">${f}</h4><ul>` + st.filter(x => x.f === k).sort((a, b) => b.o - a.o).map(x => `<li>${x.o ? '【口頭発表】' : ''}${x.t.replace(/[<>&]/g, '')}</li>`).join('') + '</ul>').join('');
+
+  const cv = $('#skyc'), cx = cv.getContext('2d'), tip = $('#tip'), sky = $('#sky');
+  let W = 0, H = 0, dpr = 1, pos = [], hov = -1, t0 = 0, run = false;
+  const RMm = RM;
+  function size() {
+    W = sky.clientWidth; H = Math.round(W * (W < 700 ? 1.05 : .56)); dpr = Math.min(2, devicePixelRatio || 1);
+    cv.width = W * dpr; cv.height = H * dpr; cv.style.height = H + 'px';
+    const px = W < 700 ? 26 : 70, py = 40;
+    pos = st.map(x => [px + x.x * (W - px * 2), py + x.y * (H - py * 2)]);
+  }
+  const ease = k => 1 - Math.pow(1 - Math.min(1, Math.max(0, k)), 3);
+  function draw(now) {
+    const t = (now - t0) / 1000; cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.clearRect(0, 0, W, H);
+    const P = pos.map((p, i) => { const k = RMm ? 1 : ease((t - i * .03) / 1.6); return [W / 2 + (p[0] - W / 2) * k, H / 2 + (p[1] - H / 2) * k, k]; });
+    const la = RMm ? 1 : ease((t - 1.4) / 1.2);
+    const dim = i => sel >= 0 && st[i].f !== sel;
+    cx.lineWidth = 1;
+    data.edges.forEach(([a, b]) => { cx.globalAlpha = la * (dim(a) ? .06 : .4); cx.strokeStyle = COL[st[a].f % COL.length]; cx.beginPath(); cx.moveTo(P[a][0], P[a][1]); cx.lineTo(P[b][0], P[b][1]); cx.stroke(); });
+    cx.setLineDash([3, 5]);
+    data.bridges.forEach(([a, b]) => { cx.globalAlpha = la * (dim(a) && dim(b) ? .05 : .45); cx.strokeStyle = '#eef1f3'; cx.beginPath(); cx.moveTo(P[a][0], P[a][1]); cx.lineTo(P[b][0], P[b][1]); cx.stroke(); });
+    cx.setLineDash([]);
+    st.forEach((x, i) => {
+      const [px, py, k] = P[i]; const c = COL[x.f % COL.length];
+      const tw = RMm ? 1 : .75 + .25 * Math.sin(t * 2 + i * 1.7);
+      const r = (x.o ? 5.5 : 3.2) * (i === hov ? 1.6 : 1);
+      cx.globalAlpha = k * (dim(i) ? .15 : 1);
+      const g = cx.createRadialGradient(px, py, 0, px, py, r * 5); g.addColorStop(0, c); g.addColorStop(1, 'rgba(0,0,0,0)');
+      cx.globalAlpha *= .35 * tw; cx.fillStyle = g; cx.beginPath(); cx.arc(px, py, r * 5, 0, 7); cx.fill();
+      cx.globalAlpha = k * (dim(i) ? .15 : 1); cx.fillStyle = i === hov ? '#fff' : c; cx.beginPath(); cx.arc(px, py, r, 0, 7); cx.fill();
+      if (x.o) { cx.strokeStyle = c; cx.globalAlpha *= .8; cx.beginPath(); cx.arc(px, py, r + 6 + Math.sin(t * 1.5 + i) * 1.5, 0, 7); cx.stroke(); }
+    });
+    // 星雲の名前（分野）を星雲の下にうすく
+    cx.font = `${W < 700 ? 10 : 12}px 'Fragment Mono', Consolas, monospace`; cx.textAlign = 'center';
+    F.forEach((f, k) => { const ids = st.map((x, i) => x.f === k ? i : -1).filter(i => i >= 0); if (!ids.length) return;
+      const mx = ids.reduce((s, i) => s + P[i][0], 0) / ids.length, my = Math.max(...ids.map(i => P[i][1]));
+      cx.globalAlpha = la * (sel >= 0 && sel !== k ? .15 : .75); cx.fillStyle = COL[k % COL.length]; cx.fillText(f, Math.min(W - 50, Math.max(50, mx)), Math.min(H - 8, my + 28)); });
+    cx.globalAlpha = 1;
+    if (run) requestAnimationFrame(draw);
+  }
+  function hideTip() { hov = -1; tip.hidden = true; }
+  function pick(ev, rad) {
+    const b = cv.getBoundingClientRect(), mx = ev.clientX - b.left, my = ev.clientY - b.top;
+    let best = -1, bd = rad * rad;
+    pos.forEach((p, i) => { if (sel >= 0 && st[i].f !== sel) return; const d = (p[0] - mx) ** 2 + (p[1] - my) ** 2; if (d < bd) { bd = d; best = i; } });
+    if (best < 0) { hideTip(); return; }
+    hov = best; const x = st[best], p = pos[best];
+    tip.innerHTML = '<small></small><span></span>'; tip.querySelector('small').textContent = F[x.f] + (x.o ? '　／　口頭発表' : '　／　ポスター発表'); tip.querySelector('small').style.color = COL[x.f % COL.length];
+    tip.querySelector('span').textContent = x.t;
+    tip.hidden = false; const hw = tip.offsetWidth / 2 + 4; tip.style.left = Math.min(W - hw, Math.max(hw, p[0])) + 'px'; tip.style.top = p[1] + 'px'; tip.classList.toggle('below', p[1] < tip.offsetHeight + 24);
+  }
+  cv.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') pick(e, 22); });
+  cv.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') hideTip(); });
+  cv.addEventListener('click', e => pick(e, 30));
+  size(); addEventListener('resize', () => { size(); hideTip(); });
+  new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting && !run) { run = true; if (!t0) t0 = performance.now(); requestAnimationFrame(draw); }
+    else if (!e.isIntersecting) run = false;
+  }), { threshold: .15 }).observe(sky);
+})();
 
 /* ---------- 要旨集：assets/seika2027/youshi.pdf を置けば自動でボタンが押せるようになる ---------- */
 fetch($('#dl').getAttribute('href'), { method: 'HEAD', cache: 'no-store' }).then(r => {
