@@ -77,6 +77,8 @@ window.SSH_SITE = {
   }
  },
  "articles": {
+  "eigo2026": true,
+  "kao2-2026": true,
   "committee2": true,
   "nagae2026": true,
   "kao2026": true,
