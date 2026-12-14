@@ -123,6 +123,33 @@
   .lockcard b { display: block; font-family: var(--latin); font-weight: 800; font-size: 54px; color: var(--lime); line-height: 1.1; }
   .lockcard p { font-size: 15px; color: #c9ced2; }
   .lockcard small { font-family: var(--mono); font-size: 11px; letter-spacing: .3em; color: var(--muted); }
+  /* 暗号ギミック：解くと章をひと足先に公開 */
+  .lockcard .cx { margin-top: 26px; padding-top: 22px; border-top: 1px dashed rgba(215,255,59,.35); max-width: 440px; }
+  .lockcard .cx-t { font-family: var(--mono); font-size: 11px; letter-spacing: .26em; color: var(--lime); }
+  .lockcard .cx-q { display: block; margin: 14px 0 10px; font-family: var(--mono); font-size: 26px; letter-spacing: .12em; color: var(--fg); word-break: break-all; }
+  .lockcard .cx-p { font-size: 13px; line-height: 1.7; color: #b9bec2; }
+  .lockcard .cx form { display: flex; gap: 8px; justify-content: center; margin-top: 14px; }
+  .lockcard .cx input { all: unset; box-sizing: border-box; width: 11em; padding: 10px 14px; border: 1px solid var(--line); border-radius: 999px; background: rgba(255,255,255,.04); font-family: var(--mono); font-size: 16px; letter-spacing: .16em; text-transform: uppercase; color: var(--fg); text-align: center; }
+  .lockcard .cx input:focus { border-color: var(--lime); }
+  .lockcard .cx button { all: unset; cursor: pointer; padding: 10px 18px; border-radius: 999px; background: var(--lime); color: #000; font-weight: 700; font-size: 14px; }
+  .lockcard .cx button:focus-visible { outline: 1px dashed var(--lime); outline-offset: 3px; }
+  .lockcard .cx details { margin-top: 12px; font-size: 12px; color: #9aa0a5; }
+  .lockcard .cx summary { cursor: pointer; font-family: var(--mono); letter-spacing: .2em; font-size: 11px; color: var(--muted); }
+  .lockcard .cx details p { font-size: 12px; margin-top: 6px; line-height: 1.7; color: #9aa0a5; }
+  .lockcard .cx-m { min-height: 1.6em; margin-top: 10px; font-size: 13px; color: var(--lime); }
+  .lockcard .cx-m.ng { color: #ff8a7a; }
+  .cx.shake { animation: cxs .4s; }
+  @keyframes cxs { 20%, 60% { transform: translateX(-8px); } 40%, 80% { transform: translateX(8px); } }
+  .decoded-tag { display: none; margin-top: 10px; font-family: var(--mono); font-size: 11px; letter-spacing: .2em; color: var(--gold); }
+  .decoded .decoded-tag { display: block; }
+  .unlocking .ch-body { transition: filter 1.4s var(--ease), opacity 1.4s var(--ease); }
+  .lockcard > div { box-sizing: border-box; max-width: calc(100vw - 28px); }
+  .locked.has-cx { min-height: max(100vh, 760px); }
+  @media (max-width: 760px) {
+    .lockcard > div { padding: 26px 18px; }
+    .lockcard .cx-q { font-size: 19px; letter-spacing: .06em; }
+    .lockcard .cx input { width: 9em; }
+  }
 
   /* 案内役（キャラクター） */
   #guide { padding-top: 20vh; padding-bottom: 16vh; text-align: center; }
@@ -280,6 +307,7 @@
     <span class="num">02</span>
     <div class="ch-body wrap">
       <p class="label">CHAPTER 02 — INQUIRY</p>
+      <p class="decoded-tag">DECODED — 暗号を解いた人だけ、ひと足先に公開中</p>
       <h2 class="ch-t split">探究</h2>
       <p class="copy fade">調べる。試す。まちがえる。もう一度。</p>
       <p class="body fade">データを集め、仮説を立て、フィールドへ出る。ふたつのラボを中心に、大学や地域の方々の力も借りながら進めてきました。</p>
@@ -299,6 +327,7 @@
     <span class="num">03</span>
     <div class="ch-body wrap">
       <p class="label">CHAPTER 03 — SHOWCASE</p>
+      <p class="decoded-tag">DECODED — 暗号を解いた人だけ、ひと足先に公開中</p>
       <h2 class="ch-t split">発表の日へ</h2>
       <p class="copy fade">その答えを、ことばにする日。</p>
       <p class="body fade">代表4班の口頭発表と、30件を超えるポスター発表。1年間の探究の成果を、2月27日に発表します。</p>
@@ -316,6 +345,7 @@
   <section id="guide" class="rv" data-shape="cloud" data-a=".5" data-unlock="guide">
     <div class="ch-body wrap">
       <p class="label">SPECIAL GUESTS</p>
+      <p class="decoded-tag">DECODED — 暗号を解いた人だけ、ひと足先に公開中</p>
       <h2 class="ch-t split">当日、|案内役がやってくる。</h2>
       <p class="copy fade" id="guideCopy">ふたりの名前は、まだひみつ。</p>
       <div class="duo">
@@ -407,6 +437,63 @@ if (!SEIKA.open) {
 $$('[data-unlock]').forEach(s => { if (!SEIKA.unlocked(s.dataset.unlock)) s.classList.add('locked'); });
 $$('[data-day]').forEach(e => { const [m, d] = md(SEIKA.UNLOCK[e.dataset.day]); e.textContent = m + '.' + String(d).padStart(2, '0'); });
 $$('[data-day-jp]').forEach(e => { const [m, d, w] = md(SEIKA.UNLOCK[e.dataset.dayJp]); e.textContent = `${m}月${d}日（${w}）`; });
+
+/* ---------- 暗号ギミック：前の章が公開された日から、次の章の鍵カードに暗号が出る ----------
+   解くと、その章をこのブラウザでひと足先に公開（localStorage に記録）。
+   答えはページに書かず、'seika2027:' + 答え の SHA-256 だけを置いて照合する。 */
+const CIPHERS = {
+  ch2:   { from: 'ch1', no: '01', name: '遺伝暗号', q: 'UGG · CAU · UAU',
+           p: 'このmRNAが指定するアミノ酸を、1文字表記でつなげて読んでください。',
+           hint: 'コドン表で3塩基ずつアミノ酸に。アミノ酸の1文字表記（例：グリシン＝G）をつなげると、英単語が現れます。',
+           h: '6485dfe6d5baf523308131bed0c323d6f7f76e3fbf9c5a69a74da8c080aed7cb' },
+  ch3:   { from: 'ch2', no: '02', name: '周期表', q: '16 · 1 · 8 · 74 · 20 · 34',
+           p: '原子番号を元素記号に置きかえて、つなげて読んでください。',
+           hint: '74はタングステン。元素記号は1文字とはかぎりません。',
+           h: '99e5b32072f4664ddbf0daeb8130c53b49712ed0eb0876c5cea74b2524338f92' },
+  guide: { from: 'ch3', no: '03', name: '二進数', q: '00100 00101 00010 10101 10100',
+           p: 'A＝00001、B＝00010 … として、アルファベットに直してください。',
+           hint: '5けたの二進数を10進数にして、1→A、2→B、…、26→Z。',
+           h: '213f0ef02c29b7a1843ab2e756ae6ef6603314fe96aea1420278a6a2e511f026' },
+};
+const DKEY = 'seika2027-decoded';
+const decoded = (() => { try { return JSON.parse(localStorage.getItem(DKEY)) || []; } catch (e) { return []; } })();
+const sha = async t => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)))].map(b => b.toString(16).padStart(2, '0')).join('');
+function openEarly(sec, anim) {
+  sec.classList.add('decoded');
+  if (anim) { sec.classList.add('unlocking'); requestAnimationFrame(() => sec.classList.remove('locked')); }
+  else sec.classList.remove('locked');
+}
+Object.entries(CIPHERS).forEach(([id, c]) => {
+  const sec = document.getElementById(id);
+  if (!sec || !sec.classList.contains('locked')) return;
+  if (decoded.includes(id)) { openEarly(sec, false); return; }
+  if (!SEIKA.unlocked(c.from) || !window.crypto || !crypto.subtle) return;   // 前の章が公開されるまで暗号は出さない
+  const box = document.createElement('div'); box.className = 'cx';
+  box.innerHTML = `<p class="cx-t">CIPHER ${c.no}｜${c.name}<br>待ちきれない人へ</p>
+    <code class="cx-q"></code><p class="cx-p"></p>
+    <form><input type="text" aria-label="暗号の答え" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="20"><button type="submit">解読</button></form>
+    <details><summary>HINT</summary><p></p></details>
+    <p class="cx-m" aria-live="polite">解けたら、この章をひと足先に公開します。</p>`;
+  box.querySelector('.cx-q').textContent = c.q;
+  box.querySelector('.cx-p').textContent = c.p;
+  box.querySelector('details p').textContent = c.hint;
+  sec.querySelector('.lockcard > div').appendChild(box); sec.classList.add('has-cx');
+  const msg = box.querySelector('.cx-m'), inp = box.querySelector('input');
+  box.querySelector('form').addEventListener('submit', async ev => {
+    ev.preventDefault();
+    const a = inp.value.normalize('NFKC').toUpperCase().replace(/[^A-Z0-9]/g, '');
+    if (!a) return;
+    if (await sha('seika2027:' + a) === c.h) {
+      msg.classList.remove('ng'); msg.textContent = '解読成功！ この章をひと足先に公開します。';
+      if (!decoded.includes(id)) decoded.push(id);
+      try { localStorage.setItem(DKEY, JSON.stringify(decoded)); } catch (e) {}
+      setTimeout(() => openEarly(sec, true), 900);
+    } else {
+      msg.classList.add('ng'); msg.textContent = 'ちがうようです。ヒントも見てみてください。';
+      box.classList.remove('shake'); void box.offsetWidth; box.classList.add('shake');
+    }
+  });
+});
 if (SEIKA.unlocked('reveal')) {   // 当日：キャラクターを公開
   $('#guide').classList.add('revealed');
   $('#n1').textContent = 'フィロ'; $('#n2').textContent = 'ぬまっぱ博士';
