@@ -139,6 +139,7 @@
   .lockcard .cx-tbl { display: grid; grid-template-columns: repeat(2, auto auto); justify-content: center; gap: 4px 8px; margin: 10px auto 0; max-width: 340px; text-align: left; font-size: 12px; border: 0; background: none; backdrop-filter: none; }
   .lockcard .cx-tbl dt { font-family: var(--mono); font-size: 12px; font-weight: 700; letter-spacing: 0; color: var(--lime); padding: 0; border: 0; }
   .lockcard .cx-tbl dd { font-size: 12px; color: #b9bec2; margin: 0 14px 0 0; padding: 0; border: 0; white-space: nowrap; }
+  .lockcard .cx details .cx-note { margin-top: 10px; font-size: 11px; line-height: 1.7; color: #868c91; text-align: left; }
   .lockcard .cx-m { min-height: 1.6em; margin-top: 10px; font-size: 13px; color: var(--lime); }
   .lockcard .cx-m.ng { color: #ff8a7a; }
   .cx.shake { animation: cxs .4s; }
@@ -449,6 +450,7 @@ const CIPHERS = {
   ch2:   { from: 'ch1', no: '01', name: '遺伝暗号', q: 'UGG · CAU · UAU',
            p: 'このmRNAが指定するアミノ酸を、1文字表記でつなげて読んでください。',
            hint: 'コドン表で3塩基ずつアミノ酸に。アミノ酸の1文字表記をつなげると、英単語が現れます。',
+           note: '※1文字表記は、国際純正・応用化学連合（IUPAC）と国際生化学分子生物学連合（IUBMB）が定めた国際標準の記号で、タンパク質の配列データベースなどで使われています。頭文字が重なるものには別の文字が割り当てられています（例：フェニルアラニン＝F、リシン＝K）。',
            tbl: [['G', 'グリシン'], ['A', 'アラニン'], ['C', 'システイン'], ['F', 'フェニルアラニン'], ['H', 'ヒスチジン'], ['K', 'リシン'],
                  ['L', 'ロイシン'], ['S', 'セリン'], ['T', 'トレオニン'], ['W', 'トリプトファン'], ['Y', 'チロシン'], ['M', 'メチオニン']],
            h: '6485dfe6d5baf523308131bed0c323d6f7f76e3fbf9c5a69a74da8c080aed7cb' },
@@ -468,6 +470,7 @@ function openEarly(sec, anim) {
   sec.classList.add('decoded');
   if (anim) { sec.classList.add('unlocking'); requestAnimationFrame(() => sec.classList.remove('locked')); }
   else sec.classList.remove('locked');
+  sec.style.minHeight = '';
 }
 Object.entries(CIPHERS).forEach(([id, c]) => {
   const sec = document.getElementById(id);
@@ -487,8 +490,11 @@ Object.entries(CIPHERS).forEach(([id, c]) => {
     const t = document.createElement('dl'); t.className = 'cx-tbl';
     c.tbl.forEach(([k, v]) => { const d1 = document.createElement('dt'), d2 = document.createElement('dd'); d1.textContent = k; d2.textContent = v; t.append(d1, d2); });
     box.querySelector('details').appendChild(t);
+    if (c.note) { const n = document.createElement('p'); n.className = 'cx-note'; n.textContent = c.note; box.querySelector('details').appendChild(n); }
   }
   sec.querySelector('.lockcard > div').appendChild(box); sec.classList.add('has-cx');
+  const fit = () => { if (sec.classList.contains('locked')) sec.style.minHeight = (sec.querySelector('.lockcard > div').offsetHeight + 80) + 'px'; };
+  box.querySelector('details').addEventListener('toggle', fit); addEventListener('resize', fit); fit();
   const msg = box.querySelector('.cx-m'), inp = box.querySelector('input');
   box.querySelector('form').addEventListener('submit', async ev => {
     ev.preventDefault();
