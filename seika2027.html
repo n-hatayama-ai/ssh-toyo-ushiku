@@ -59,9 +59,21 @@
   .eyebrow, .catch { opacity: 0; transition: opacity 1.2s .1s; }
   .date { font-family: var(--latin); font-weight: 800; font-size: clamp(28px, 4vw, 52px); letter-spacing: .02em; }
   .date small { font-size: .42em; color: var(--lime); margin-left: .4em; letter-spacing: .12em; }
-  .cd { font-family: var(--mono); font-size: 14px; letter-spacing: .14em; color: var(--muted); }
-  .cd b { font-family: var(--latin); font-weight: 800; font-size: 46px; color: var(--fg); letter-spacing: 0; margin: 0 .15em; }
-  .cd span { color: var(--lime); }
+  .cd { all: unset; box-sizing: border-box; display: inline-flex; flex-direction: column; gap: 6px; cursor: pointer; font-family: var(--mono); font-size: 14px; letter-spacing: .14em; color: var(--muted); -webkit-tap-highlight-color: transparent; max-width: 100%; }
+  .cd:focus-visible { outline: 1px dashed var(--lime); outline-offset: 8px; }
+  .cd[disabled] { cursor: default; }
+  .cd-v { display: block; line-height: 1.25; min-height: 58px; }
+  .cd-v.sw { animation: cdsw .5s var(--ease); }
+  @keyframes cdsw { from { opacity: 0; transform: translateY(10px); filter: blur(4px); } }
+  .cd b { font-family: var(--latin); font-weight: 800; font-size: 46px; color: var(--fg); letter-spacing: 0; margin: 0 .15em; font-variant-numeric: tabular-nums; }
+  .cd b.lg { letter-spacing: -.02em; }
+  .cd .hl { color: var(--lime); }
+  .cd-n { font-size: 11px; letter-spacing: .06em; color: #8b9094; min-height: 1.4em; }
+  .cd-h { display: flex; align-items: center; gap: 10px; font-size: 10px; letter-spacing: .22em; color: var(--lime); opacity: .75; transition: opacity .3s; }
+  .cd:hover .cd-h { opacity: 1; }
+  .dots { display: inline-flex; gap: 5px; font-style: normal; }
+  .dots u { width: 5px; height: 5px; border-radius: 50%; background: #3a3f43; text-decoration: none; transition: background .3s; }
+  .dots u.on { background: var(--lime); }
   .cue { position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%); font-family: var(--mono); font-size: 10px; letter-spacing: .3em; color: var(--muted); display: flex; flex-direction: column; align-items: center; gap: 8px; }
   .cue i { width: 1px; height: 40px; background: linear-gradient(var(--lime), transparent); animation: cue 1.8s var(--ease) infinite; transform-origin: top; }
   @keyframes cue { 0% { transform: scaleY(0); } 60% { transform: scaleY(1); opacity: 1; } 100% { opacity: 0; } }
@@ -182,6 +194,8 @@
     dl { grid-template-columns: 1fr; }
     dt { padding-bottom: 0; border-bottom: 0; }
     .cd b { font-size: 34px; }
+    .cd b.lg { font-size: 25px; }
+    .cd-v { min-height: 62px; } .cd-n { min-height: 42px; }
     .tl { margin-left: 3.8em; } .tl time { left: -3.8em; width: 3.3em; font-size: 15px; }
     .notes b { display: block; }
     h1 { font-size: 11.5vw; }
@@ -220,7 +234,11 @@
       <h1 class="split">探究成果発表会</h1>
       <div class="meta">
         <p class="date">2027.2.27<small>SAT</small></p>
-        <p class="cd" id="cd">あと<b>--</b>日</p>
+        <button class="cd" id="cd" type="button" aria-label="カウントダウン。押すと、科学のものさしに単位を切り替えます">
+          <span class="cd-v" id="cdv">あと<b>--</b>日</span>
+          <span class="cd-n" id="cdn"></span>
+          <span class="cd-h" id="cdh"><i class="dots" id="cdd"></i>TAP — 科学のものさしで測る ↻</span>
+        </button>
       </div>
     </div>
     <div class="cue">SCROLL<i></i></div>
@@ -412,21 +430,45 @@ fetch($('#dl').getAttribute('href'), { method: 'HEAD', cache: 'no-store' }).then
 $$('.split').forEach(e => { const t = e.textContent; e.textContent = ''; [...t].forEach((c, i) => { if (c === '|') { e.appendChild(document.createElement('br')); return; } const s = document.createElement('span'); s.className = 'ch'; s.style.setProperty('--i', i); s.textContent = c; e.appendChild(s); }); });
 $('#mq').innerHTML = (() => { const w = ['QUESTION', 'INQUIRY', 'DATA', 'PHILOSOPHY', 'FIELD', 'SHOWCASE']; const one = w.map((x, i) => `<span class="${i % 2 ? 'o' : ''}">${x}</span><em>／</em>`).join(''); return one + one + one + one; })();
 
-/* ---------- カウントダウン ---------- */
+/* ---------- カウントダウン：押すと「科学のものさし」に単位が切り替わる ---------- */
 const T = Date.parse(SEIKA.EVENT + 'T09:45:00+09:00');   // 開会 9:45（要項1211版）
+const jstDay = ms => new Date(ms + 9 * 3600e3).toISOString().slice(0, 10);
+// ?d= で日付を指定しているときは、その日の同じ時刻として数える（ローカルの確認用）
+const SHIFT = SEIKA.preview ? Date.parse(SEIKA.today + 'T00:00:00+09:00') - Date.parse(jstDay(Date.now()) + 'T00:00:00+09:00') : 0;
+const fmt = n => n.toLocaleString('ja-JP');
+const z = n => String(n).padStart(2, '0');
+const MODES = [
+  { f: r => { const d = Math.floor(r / 864e5), h = Math.floor(r / 36e5) % 24, m = Math.floor(r / 6e4) % 60, s = Math.floor(r / 1e3) % 60;
+      return [`あと<b>${d}</b>日 <span class="hl">${z(h)}:${z(m)}:${z(s)}</span>`, '開会 2027.2.27 9:45 まで']; } },
+  { f: r => [`光は あと<b class="lg">${fmt(Math.floor(r / 1e3 * 299792.458))}</b>km 進む`, '光の速さ 秒速 299,792.458 km で計算（地球から太陽まで 約8分20秒）'] },
+  { f: r => [`地球は あと<b>${(r / 1e3 / 31558149.8 * 360).toFixed(5)}</b>° 公転する`, '1恒星年＝365.256日 で太陽のまわりを360°まわるとして計算'] },
+  { f: r => [`心臓は あと 約<b>${fmt(Math.floor(r / 6e4 * 70))}</b>回 打つ`, '安静時の心拍 1分間に約70回として計算'] },
+  { f: r => { const n = Math.floor(r / 12e5), nx = Math.ceil((r % 12e5) / 1e3);
+      return [`大腸菌は あと<b>${fmt(n)}</b>回 分裂できる`, `37℃の最適条件で 約20分に1回として計算 — 次の分裂まで ${z(Math.floor(nx / 60))}:${z(nx % 60)}`]; } },
+];
+let mode = 0, ended = false;
+const cd = $('#cd'), cdv = $('#cdv'), cdn = $('#cdn');
+$('#cdd').innerHTML = MODES.map(() => '<u></u>').join('');
+function dots() { $$('#cdd u').forEach((u, k) => u.classList.toggle('on', k === mode)); }
 function tick() {
-  const el = $('#cd');
-  if (SEIKA.preview) {   // 日付を指定して確認しているときは日数だけ
-    el.innerHTML = SEIKA.days > 0 ? `あと<b>${SEIKA.days}</b>日` : SEIKA.days === 0 ? '<span>本日開催</span>' : '<span>ご来場ありがとうございました</span>';
+  if (ended) return;
+  const r = T - (Date.now() + SHIFT);
+  if (r <= 0) {
+    ended = true; cd.disabled = true; $('#cdh').hidden = true; cdn.textContent = '';
+    cdv.innerHTML = jstDay(Date.now() + SHIFT) === SEIKA.EVENT ? '<span class="hl">本日開催</span>' : '<span class="hl">ご来場ありがとうございました</span>';
     return;
   }
-  const r = T - Date.now();
-  if (r <= 0) { el.innerHTML = SEIKA.days === 0 ? '<span>本日開催</span>' : '<span>ご来場ありがとうございました</span>'; return; }
-  const d = Math.floor(r / 864e5), h = Math.floor(r / 36e5) % 24, m = Math.floor(r / 6e4) % 60, s = Math.floor(r / 1e3) % 60;
-  const z = n => String(n).padStart(2, '0');
-  el.innerHTML = `あと<b>${d}</b>日 <span>${z(h)}:${z(m)}:${z(s)}</span>`;
+  const [v, n] = MODES[mode].f(r);
+  cdv.innerHTML = v;
+  if (cdn.textContent !== n) cdn.textContent = n;
 }
-tick(); setInterval(tick, 1000);
+cd.addEventListener('click', () => {
+  if (ended) return;
+  mode = (mode + 1) % MODES.length; dots();
+  cdv.classList.toggle('sw', false); void cdv.offsetWidth; cdv.classList.toggle('sw', true);
+  tick();
+});
+dots(); tick(); setInterval(tick, 100);
 
 /* ---------- 画面に入ったら出す ---------- */
 setTimeout(() => $('#hero').classList.add('go'), 60);
