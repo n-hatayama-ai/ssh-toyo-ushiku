@@ -215,9 +215,14 @@ def p_committee():
 def p_visits():
     pg = 'ssh先進校視察及び視察の受け入れ'; z = str.maketrans('０１２３４５６７８９', '0123456789')
     recs = [re.match(r'(\d+)年(\d+)月(\d+)日[\s　]*(.+)', l.translate(z)) for l in flat(pg)]
+    seen = {(m[1], int(m[2]), int(m[3])) for m in recs if m}   # Googleサイトにまだ無い記録は articles.json の extra_visits から足す（同じ日付が載ったら自動で使わなくなる）
+    for l in CFG.get('extra_visits', []):
+        m = re.match(r'(\d+)年(\d+)月(\d+)日[\s　]*(.+)', l.translate(z))
+        if m and (m[1], int(m[2]), int(m[3])) not in seen: recs.append(m)
+    recs = sorted([m for m in recs if m], key=lambda m: (int(m[1]), int(m[2]), int(m[3])), reverse=True)
     tl = ''.join(f'<li class="rv {"in" if "受け入れ" in m[4] else ""}"><time>{int(m[1])}.{int(m[2]):02d}.{int(m[3]):02d}</time><b>{esc(m[4])}</b><span>{"受け入れ" if "受け入れ" in m[4] else "視察"}</span></li>' for m in recs if m)
     h = sec('RECORD', '視察と受け入れの記録', f'<div class="two"><ol class="tl">{tl}</ol>{fig("vis-00.jpg", "本校の生徒たち")}</div>')
-    h += sec('REPORTS', '視察・受け入れの報告', cards(['ritsumeikan', 'nagoya', 'kengikai', 'fuji']), 'navy')
+    h += sec('REPORTS', '視察・受け入れの報告', cards(['keihoku2026-12', 'ritsumeikan', 'nagoya', 'kengikai', 'fuji']), 'navy')
     return h
 
 def p_logos():
