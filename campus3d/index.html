@@ -294,7 +294,7 @@ function showFloor(f, room) {
   const used = [...new Set(rs.map(r => r.c))];
   $('#body').innerHTML =
     (b.tag && b.tag[f] ? `<p id="ftag">${f}F ｜ ${esc(b.tag[f])}</p>` : '') +
-    `<div id="pw"><svg id="plan" style="width:${Math.max(innerWidth > 760 ? 380 : 300, vw * (innerWidth > 760 ? 10.5 : 6.2))}px" viewBox="${vx} ${-maxY} ${vw} ${vh + 5}" role="img" aria-label="${esc(b.name)} ${f}階の教室配置">
+    `<div id="pw"><svg id="plan" style="width:100%" viewBox="${vx} ${-maxY} ${vw} ${vh + 5}" role="img" aria-label="${esc(b.name)} ${f}階の教室配置">
       <rect x="${x0}" y="${-maxY + pad - .3}" width="${x1 - x0}" height="${vh - pad * 2 + .6}" rx=".6" fill="light-dark(#e3e8ef,#2a3547)" style="fill:var(--line)"/>
       ${rs.map(rect).join('')}
       <text x="${vx + 1}" y="${-minY + 3.6}" font-size="1.5" style="fill:var(--sub);stroke:none">北 ↑　（下が南）</text></svg></div>
@@ -312,19 +312,21 @@ function showFloor(f, room) {
 // 部屋名を実際の文字幅で測り、枠に収まるよう 1行 or 2行・文字サイズを決める
 function fitLabels(svg) {
   const NS = 'http://www.w3.org/2000/svg';
+  // 図全体をパネル幅に収めたので、文字の上限・下限は画面上のピクセルで決める
+  const ppu = (svg.getBoundingClientRect().width || 380) / svg.viewBox.baseVal.width, CAP = Math.max(2.4, 15 / ppu), CAP2 = Math.max(2.2, 13 / ppu);
   for (const tx of svg.querySelectorAll('text[data-cx]')) {
     const rc = tx.previousElementSibling, W = +rc.getAttribute('width') - .5, H = +rc.getAttribute('height') - .5;
     const cx = +tx.dataset.cx, cy = +tx.dataset.cy, name = tx.textContent, a = [...name];
     tx.setAttribute('font-size', 1); tx.setAttribute('x', cx); tx.setAttribute('y', cy); tx.setAttribute('dominant-baseline', 'central');
     const w1 = tx.getComputedTextLength() || a.length;               // 文字サイズ1のときの幅
-    const one = Math.min(2.4, W * .9 / w1, H * .5);
+    const one = Math.min(CAP, W * .9 / w1, H * .5);
     let best = { fs: one, lines: [name] };
     if (a.length >= 4) {                                              // 2行に割る（読みやすい位置で）
       const m = Math.ceil(a.length / 2), l1 = a.slice(0, m).join(''), l2 = a.slice(m).join('');
-      const two = Math.min(2.2, W * .9 / (w1 * m / a.length), H * .9 / 2.3);
+      const two = Math.min(CAP2, W * .9 / (w1 * m / a.length), H * .9 / 2.3);
       if (two > one * 1.15) best = { fs: two, lines: [l1, l2] };
     }
-    if (best.fs < .7) { tx.remove(); continue; }                     // 小さすぎる場合は省略（タップで名前表示）
+    if (best.fs * ppu < 6.5) { tx.remove(); continue; }                     // 小さすぎる場合は省略（タップで名前表示）
     tx.setAttribute('font-size', best.fs.toFixed(2));
     if (best.lines.length === 2) {
       tx.textContent = '';
