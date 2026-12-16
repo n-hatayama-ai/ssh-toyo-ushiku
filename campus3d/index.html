@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3Dキャンパスマップ — 東洋大学附属牛久中学校・高等学校</title>
+<link rel="icon" type="image/png" sizes="32x32" href="../assets/favicon-32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121a28);--ink:light-dark(#1e2634,#e8edf4);--sub:light-dark(#5f6b7c,#a7b2c2);--line:light-dark(#e3e8ef,#2a3547);--navy:#12203a;--acc:#2f6fc4;--chip:light-dark(#ffffff,#1b2536)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#dfe6ee;color:var(--ink);font:15px/1.55 "Jost","Zen Kaku Gothic New","Yu Gothic",sans-serif;overflow:hidden}
+#view{position:fixed;inset:0}
+#view canvas{display:block;width:100%;height:100%;touch-action:none}
+#labels{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.lab{position:absolute;left:0;top:0;pointer-events:auto;cursor:pointer;display:flex;flex-direction:column;align-items:center;transform:translate(-50%,-100%);transition:opacity .25s}
+.lab b{font-weight:500;letter-spacing:.06em;font-size:13px;white-space:nowrap;padding:5px 11px;border-radius:8px;background:#fff;color:#1e2634;box-shadow:0 4px 14px rgba(10,20,40,.18)}
+.lab.big b{background:var(--navy);color:#fff;font-size:14px;border-left:4px solid var(--acc)}
+.lab i{width:2px;height:22px;background:var(--navy)}
+.lab s{width:10px;height:10px;border-radius:50%;background:var(--acc);border:2px solid #fff;margin-top:-1px}
+.lab.on b{outline:3px solid var(--acc)}
+.lab.hide{opacity:0;pointer-events:none}
+#mark{position:absolute;z-index:3;pointer-events:none;transform:translate(-50%,-100%);display:none;flex-direction:column;align-items:center}
+#mark b{background:#e0577a;color:#fff;font-size:14px;font-weight:700;padding:6px 12px;border-radius:999px;white-space:nowrap;box-shadow:0 6px 18px rgba(224,87,122,.45)}
+#mark i{width:2px;height:26px;background:#e0577a}
+#mark s{width:14px;height:14px;border-radius:50%;background:#e0577a;border:3px solid #fff;animation:p 1.4s infinite}
+@keyframes p{50%{box-shadow:0 0 0 10px rgba(224,87,122,.25)}}
+@media(prefers-reduced-motion:reduce){#mark s{animation:none}.lab{transition:none}}
+header{position:fixed;left:16px;top:14px;right:16px;display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start;pointer-events:none}
+.brand{background:rgba(255,255,255,.9);border-radius:14px;padding:12px 16px 12px;pointer-events:auto;box-shadow:0 6px 24px rgba(10,20,40,.12);color:#12203a}
+.brand small{display:block;font:500 10px/1.3 "Jost",sans-serif;color:#5f6b7c;letter-spacing:.18em}
+.brand h1{margin:2px 0 0;font:500 30px/1.05 "Jost",sans-serif;color:#12203a;letter-spacing:.12em}
+.brand p{margin:6px 0 0;font-size:12px;font-weight:500;letter-spacing:.12em}
+.find{pointer-events:auto;position:relative;width:min(340px,100%)}
+.find input{width:100%;font:16px "Jost","Zen Kaku Gothic New",sans-serif;padding:12px 14px 12px 40px;border-radius:12px;border:0;background:rgba(255,255,255,.95);color:#1e2634;box-shadow:0 6px 24px rgba(10,20,40,.12)}
+.find input:focus{outline:3px solid var(--acc)}
+.find svg{position:absolute;left:13px;top:14px;width:18px;height:18px}
+#hits{position:absolute;left:0;right:0;top:52px;background:var(--bg);border-radius:12px;box-shadow:0 10px 30px rgba(10,20,40,.2);max-height:50vh;overflow:auto;display:none}
+#hits button{display:flex;gap:10px;align-items:center;width:100%;text-align:left;border:0;background:none;color:var(--ink);padding:10px 14px;font:15px "Jost","Zen Kaku Gothic New",sans-serif;cursor:pointer;min-height:44px}
+#hits button:hover,#hits button:focus{background:var(--line);outline:0}
+#hits em{font-style:normal;color:var(--sub);font-size:13px;margin-left:auto;white-space:nowrap}
+#hits span.dot{width:12px;height:12px;border-radius:3px;flex:none}
+#chips{position:fixed;left:16px;right:16px;bottom:14px;display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+#chips button,.tool{flex:none;border:0;border-radius:999px;padding:10px 16px;min-height:44px;background:var(--chip);color:var(--ink);font:500 14px "Jost","Zen Kaku Gothic New",sans-serif;letter-spacing:.06em;cursor:pointer;box-shadow:0 4px 14px rgba(10,20,40,.14)}
+#chips button.on{background:var(--navy);color:#fff}
+#chips button:focus-visible,.tool:focus-visible,#panel button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+#chips .tool{background:var(--acc);color:#fff}
+#panel{position:fixed;right:16px;top:14px;bottom:76px;width:min(430px,calc(100% - 32px));background:var(--bg);border-radius:18px;box-shadow:0 14px 44px rgba(10,20,40,.25);display:none;flex-direction:column;overflow:hidden}
+#panel.open{display:flex}
+#panel .hd{padding:18px 20px 10px;position:relative}
+#panel .kind{font-size:12px;font-weight:700;color:var(--acc)}
+#panel h2{margin:2px 0 6px;font-size:26px;line-height:1.15;font-weight:500;letter-spacing:.06em}
+#panel .desc{margin:0;color:var(--sub);font-size:14px}
+#close{position:absolute;right:10px;top:10px;width:44px;height:44px;border-radius:50%;border:0;background:var(--line);color:var(--ink);font-size:22px;cursor:pointer}
+#tabs{display:flex;gap:6px;padding:4px 20px 10px;flex-wrap:wrap}
+#tabs button{border:0;border-radius:10px;min-width:56px;min-height:44px;font:500 16px "Jost",sans-serif;letter-spacing:.06em;background:var(--line);color:var(--ink);cursor:pointer}
+#tabs button.on{background:var(--navy);color:#fff}
+#body{overflow:auto;padding:0 20px 18px;flex:1}
+#ftag{font-size:13px;font-weight:700;margin:0 0 8px;color:var(--ink)}
+#pw{overflow-x:auto;border-radius:12px}
+#plan{height:auto;display:block;background:light-dark(#f4f6f9,#1a2332);border-radius:12px}
+#plan text{font-family:"Jost","Zen Kaku Gothic New",sans-serif;font-weight:500;fill:#fff;paint-order:stroke;stroke:rgba(0,0,0,.12);stroke-width:.15px}
+#plan rect.r{cursor:pointer}
+#plan rect.sel{stroke:#e0577a;stroke-width:.9}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin:12px 0 0;padding:0;list-style:none;font-size:13px}
+.legend li{display:flex;align-items:center;gap:6px}
+.legend span{width:12px;height:12px;border-radius:3px}
+.note{font-size:12px;color:var(--sub);margin:12px 0 0}
+#load{position:fixed;inset:0;display:grid;place-items:center;background:#dfe6ee;color:#12203a;font-weight:700;z-index:5;transition:opacity .5s}
+#load div{width:min(320px,70vw)}
+#load p{margin:0 0 10px}
+#load u{display:block;height:6px;background:#c9d3df;border-radius:3px;overflow:hidden;text-decoration:none}
+#load u i{display:block;height:100%;width:0;background:var(--acc)}
+@media(max-width:760px){
+ .brand{padding:9px 12px}.brand h1{font-size:22px}.brand p{font-size:12px}
+ #panel{top:auto;bottom:70px;left:10px;right:10px;width:auto;max-height:50vh}
+ #panel h2{font-size:21px}
+ header{left:10px;right:10px;top:10px}
+ #chips{left:10px;right:10px;bottom:10px}
+}
+
+#pop{position:fixed;left:24px;top:50%;width:min(520px,calc(100% - 480px));transform:translateY(-42%) scale(.94);opacity:0;pointer-events:none;transition:opacity .3s,transform .35s cubic-bezier(.2,.8,.2,1);z-index:4}
+#pop.open{opacity:1;transform:translateY(-50%) scale(1);pointer-events:auto}
+#pop figure{margin:0;background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 24px 60px rgba(10,20,40,.35)}
+#pop .ph{position:relative;background:#0e1626;aspect-ratio:3/2}
+#pop img{width:100%;height:100%;object-fit:contain;display:block;cursor:zoom-in}
+#pop figcaption{display:flex;align-items:center;gap:10px;padding:12px 16px;color:#1e2634;font-size:14px;letter-spacing:.06em}
+#pop figcaption span{margin-left:auto;color:#5f6b7c;font:500 13px "Jost",sans-serif}
+#pop .x,#pop .nv{position:absolute;border:0;width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.92);color:#12203a;font-size:22px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+#pop .x{right:10px;top:10px}
+#pop .nv{top:50%;transform:translateY(-50%)}#pop .pv{left:10px}#pop .nx{right:10px}
+#pop .x:focus-visible,#pop .nv:focus-visible{outline:3px solid var(--acc)}
+#lb{position:fixed;inset:0;background:rgba(8,12,20,.92);display:none;place-items:center;z-index:9;cursor:zoom-out}
+#lb.open{display:grid}#lb img{max-width:94vw;max-height:88vh;border-radius:8px}
+#lb p{position:fixed;bottom:18px;left:0;right:0;text-align:center;color:#fff;margin:0;letter-spacing:.08em}
+.thumbs{display:flex;gap:8px;margin:0 0 12px;overflow-x:auto}
+.thumbs button{flex:none;border:0;padding:0;border-radius:10px;overflow:hidden;width:92px;height:64px;cursor:pointer;outline-offset:2px}
+.thumbs button:focus-visible{outline:3px solid var(--acc)}
+.thumbs img{width:100%;height:100%;object-fit:cover;display:block}
+@media(max-width:760px){#pop{left:10px;right:10px;width:auto;top:84px;transform:scale(.94)}#pop.open{transform:none}#pop .ph{aspect-ratio:16/9}#pop figcaption{padding:8px 14px}}
+@media(prefers-reduced-motion:reduce){#pop{transition:none}}
+</style>
+</head>
+<body>
+<div id="load"><div><p>3Dマップを読み込んでいます… <span id="pct"></span></p><u><i id="bar"></i></u></div></div>
+<div id="view"></div>
+<div id="labels"><div id="mark"><b id="markt"></b><i></i><s></s></div></div>
+<header>
+ <div class="brand"><small>TOYO UNIVERSITY USHIKU JUNIOR &amp; SENIOR HIGH SCHOOL</small><h1>3D CAMPUS MAP</h1><p>東洋大学附属牛久中学校・高等学校</p></div>
+ <div class="find"><svg viewBox="0 0 24 24" fill="none" stroke="#5f6b7c" stroke-width="2.4"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg>
+  <input id="q" type="search" placeholder="教室名で探す（例: 2A、化学室、保健室）" autocomplete="off" aria-label="教室名で探す">
+  <div id="hits" role="listbox"></div></div>
+</header>
+<nav id="chips" aria-label="建物"></nav>
+<aside id="panel" aria-live="polite">
+ <div class="hd"><div class="kind" id="pk"></div><h2 id="pn"></h2><p class="desc" id="pd"></p><button id="close" aria-label="閉じる">×</button></div>
+ <div id="tabs"></div>
+ <div id="body"></div>
+</aside>
+<div id="pop" role="dialog" aria-label="写真"><figure><div class="ph"><img id="popimg" alt=""><button class="x" id="popx" aria-label="写真を閉じる">×</button><button class="nv pv" id="popp" aria-label="前の写真">‹</button><button class="nv nx" id="popn" aria-label="次の写真">›</button></div><figcaption><b id="popcap"></b><span id="popno"></span></figcaption></figure></div>
+<div id="lb"><img id="lbimg" alt=""><p id="lbcap"></p></div>
+<script>const DATA={"fh": 3.9, "buildings": [{"id": "minami", "name": "1号館 南館", "kind": "校舎", "box": [-17.0, 80.0, 14.6, 37, 0, 16.6], "desc": "グラウンドに面したメインの校舎。1階に事務室・職員室・保健室、2階に中学校の教室、3・4階に高校の教室があります。", "floors": {"1": [{"n": "警備室", "c": "adm", "r": [-17.0, 17.0, -12.41, 26.5]}, {"n": "事務室", "c": "adm", "r": [-12.41, 17.0, 11.84, 26.5]}, {"n": "校長室", "c": "adm", "r": [11.84, 17.0, 19.31, 26.5]}, {"n": "高校職員室", "c": "adm", "r": [19.31, 17.0, 53.78, 26.5]}, {"n": "", "c": "svc", "r": [53.78, 17.0, 55.36, 26.5]}, {"n": "教務室", "c": "adm", "r": [55.36, 17.0, 59.03, 26.5]}, {"n": "放送室", "c": "adm", "r": [59.03, 17.0, 66.24, 26.5]}, {"n": "", "c": "svc", "r": [66.24, 17.0, 67.55, 26.5]}, {"n": "保健室", "c": "com", "r": [67.55, 17.0, 79.61, 26.5]}, {"n": "", "c": "svc", "r": [-15.03, 29.5, -9.14, 37.0]}, {"n": "入試広報室", "c": "adm", "r": [-9.14, 29.5, -0.35, 37.0]}, {"n": "進路指導室", "c": "adm", "r": [-0.35, 29.5, 9.22, 37.0]}, {"n": "", "c": "svc", "r": [9.22, 29.5, 19.05, 37.0]}, {"n": "", "c": "svc", "r": [43.3, 29.5, 50.77, 37.0]}, {"n": "講師控室", "c": "adm", "r": [50.77, 29.5, 59.94, 37.0]}, {"n": "会議室", "c": "adm", "r": [62.3, 29.5, 67.55, 37.0]}, {"n": "", "c": "svc", "r": [67.55, 29.5, 79.61, 37.0]}], "2": [{"n": "J1-A", "c": "jhs", "r": [-17.0, 17.0, -9.14, 26.5]}, {"n": "J1-B", "c": "jhs", "r": [-9.14, 17.0, -1.27, 26.5]}, {"n": "", "c": "svc", "r": [-1.27, 17.0, 3.32, 26.5]}, {"n": "J2-A", "c": "jhs", "r": [3.32, 17.0, 11.18, 26.5]}, {"n": "J2-B", "c": "jhs", "r": [11.18, 17.0, 19.05, 26.5]}, {"n": "学習室", "c": "study", "r": [19.05, 17.0, 23.24, 26.5]}, {"n": "J3-A", "c": "jhs", "r": [23.24, 17.0, 31.37, 26.5]}, {"n": "J3-B", "c": "jhs", "r": [31.37, 17.0, 39.36, 26.5]}, {"n": "演習室④", "c": "study", "r": [43.3, 17.0, 51.16, 26.5]}, {"n": "3N", "c": "hs", "r": [51.16, 17.0, 59.29, 26.5]}, {"n": "", "c": "svc", "r": [59.29, 17.0, 63.35, 26.5]}, {"n": "3M", "c": "hs", "r": [63.35, 17.0, 71.48, 26.5]}, {"n": "3L", "c": "hs", "r": [71.48, 17.0, 79.61, 26.5]}, {"n": "", "c": "svc", "r": [-15.03, 29.5, -9.14, 37.0]}, {"n": "中学職員室", "c": "adm", "r": [-9.14, 29.5, 0.7, 37.0]}, {"n": "", "c": "svc", "r": [0.7, 29.5, 19.05, 37.0]}, {"n": "中学技術室", "c": "spec", "r": [22.98, 29.5, 35.43, 37.0]}, {"n": "技術準備室", "c": "spec", "r": [35.43, 29.5, 39.36, 37.0]}, {"n": "", "c": "svc", "r": [43.3, 29.5, 58.37, 37.0]}, {"n": "中学理科室", "c": "spec", "r": [62.3, 29.5, 75.41, 37.0]}, {"n": "理科準備室", "c": "spec", "r": [75.41, 29.5, 79.61, 37.0]}], "3": [{"n": "1G", "c": "hs", "r": [-17.0, 17.0, -9.14, 26.5]}, {"n": "1H", "c": "hs", "r": [-9.14, 17.0, -1.27, 26.5]}, {"n": "", "c": "svc", "r": [-1.27, 17.0, 3.32, 26.5]}, {"n": "2A", "c": "hs", "r": [3.32, 17.0, 11.18, 26.5]}, {"n": "2B", "c": "hs", "r": [11.18, 17.0, 19.05, 26.5]}, {"n": "学習室", "c": "study", "r": [19.05, 17.0, 23.24, 26.5]}, {"n": "2C", "c": "hs", "r": [23.24, 17.0, 31.37, 26.5]}, {"n": "2D", "c": "hs", "r": [31.37, 17.0, 39.36, 26.5]}, {"n": "2E", "c": "hs", "r": [43.3, 17.0, 51.16, 26.5]}, {"n": "2F", "c": "hs", "r": [51.16, 17.0, 59.29, 26.5]}, {"n": "", "c": "svc", "r": [59.29, 17.0, 63.35, 26.5]}, {"n": "2G", "c": "hs", "r": [63.35, 17.0, 71.48, 26.5]}, {"n": "2H", "c": "hs", "r": [71.48, 17.0, 79.61, 26.5]}, {"n": "", "c": "svc", "r": [-15.03, 29.5, -9.14, 37.0]}, {"n": "1O", "c": "hs", "r": [-9.14, 29.5, 0.04, 37.0]}, {"n": "", "c": "svc", "r": [0.04, 29.5, 19.05, 37.0]}, {"n": "地歴公民科教室", "c": "spec", "r": [23.24, 29.5, 31.5, 37.0]}, {"n": "地歴公民科研究室", "c": "adm", "r": [31.5, 29.5, 39.76, 37.0]}, {"n": "", "c": "svc", "r": [43.3, 29.5, 58.37, 37.0]}, {"n": "演習室③", "c": "study", "r": [62.96, 29.5, 71.48, 37.0]}, {"n": "2O", "c": "hs", "r": [71.48, 29.5, 79.61, 37.0]}], "4": [{"n": "3A", "c": "hs", "r": [-17.0, 17.0, -9.14, 26.5]}, {"n": "3B", "c": "hs", "r": [-9.14, 17.0, -1.27, 26.5]}, {"n": "", "c": "svc", "r": [-1.27, 17.0, 3.32, 26.5]}, {"n": "3C", "c": "hs", "r": [3.32, 17.0, 11.18, 26.5]}, {"n": "3D", "c": "hs", "r": [11.18, 17.0, 19.05, 26.5]}, {"n": "学習室", "c": "study", "r": [19.05, 17.0, 23.24, 26.5]}, {"n": "3E", "c": "hs", "r": [23.24, 17.0, 31.37, 26.5]}, {"n": "3F", "c": "hs", "r": [31.37, 17.0, 39.36, 26.5]}, {"n": "3G", "c": "hs", "r": [43.3, 17.0, 51.16, 26.5]}, {"n": "3H", "c": "hs", "r": [51.16, 17.0, 59.29, 26.5]}, {"n": "", "c": "svc", "r": [59.29, 17.0, 63.35, 26.5]}, {"n": "3I", "c": "hs", "r": [63.35, 17.0, 71.48, 26.5]}, {"n": "3O", "c": "hs", "r": [71.48, 17.0, 79.61, 26.5]}, {"n": "", "c": "svc", "r": [-15.03, 29.5, -9.14, 37.0]}, {"n": "演習室①", "c": "study", "r": [-9.14, 29.5, 0.04, 37.0]}, {"n": "", "c": "svc", "r": [0.04, 29.5, 19.05, 37.0]}, {"n": "演習室②", "c": "study", "r": [23.24, 29.5, 31.5, 37.0]}, {"n": "ルーフテラス", "c": "com", "r": [31.5, 29.5, 39.36, 37.0]}, {"n": "", "c": "svc", "r": [43.3, 29.5, 58.37, 37.0]}, {"n": "4階大演習室", "c": "study", "r": [62.96, 29.5, 79.61, 37.0]}]}, "tag": {"1": "事務室・職員室・保健室", "2": "中学校", "3": "高校 進学", "4": "高校 進学"}, "pin": [-7.1689189189189175, 27, 17.6], "photos": [{"src": "photos/minami.jpg", "cap": "グラウンドから見た1号館"}, {"src": "photos/aerial1.jpg", "cap": "1号館（空撮）"}, {"src": "photos/hoken.jpg", "cap": "保健室", "room": "保健室"}, {"src": "photos/kaigi.jpg", "cap": "会議室", "room": "会議室"}, {"src": "photos/classroom.jpg", "cap": "教室"}, {"src": "photos/study.jpg", "cap": "学習室", "room": "学習室"}, {"src": "photos/pocket1.jpg", "cap": "ポケット（各階にある交流スペース）"}, {"src": "photos/skydeck.jpg", "cap": "スカイデッキ（1号館の屋上）"}, {"src": "photos/shinro.jpg", "cap": "進路指導室", "room": "進路指導室"}, {"src": "photos/tsuro.jpg", "cap": "北館と南館をつなぐ通路"}, {"src": "photos/guide1.jpg", "cap": "フロアガイド（1号館の全階）"}]}, {"id": "kita", "name": "1号館 北館", "kind": "校舎", "box": [23.24, 80.0, 48.6, 64.5, 0, 16.6], "desc": "南館の北側の校舎。1階にマルチパーパスホールとイングリッシュセンター、2〜4階に高校の教室があります。南館とは1階の昇降口と2〜4階の渡り廊下でつながっています。", "floors": {"1": [{"n": "マルチパーパスホール", "c": "com", "r": [23.24, 50.0, 43.3, 64.5]}, {"n": "ELC", "c": "spec", "r": [43.56, 50.0, 51.16, 58.0]}, {"n": "ED", "c": "spec", "r": [51.16, 50.0, 59.03, 58.0]}, {"n": "", "c": "svc", "r": [59.03, 50.0, 63.35, 58.0]}, {"n": "国語科研究室", "c": "adm", "r": [63.35, 50.0, 71.48, 58.0]}, {"n": "数学科研究室", "c": "adm", "r": [71.48, 50.0, 79.61, 58.0]}, {"n": "", "c": "svc", "r": [43.3, 60.5, 79.61, 64.5]}], "2": [{"n": "1A", "c": "hs", "r": [23.64, 50.0, 31.5, 58.0]}, {"n": "1B", "c": "hs", "r": [31.5, 50.0, 39.36, 58.0]}, {"n": "1C", "c": "hs", "r": [43.56, 50.0, 51.42, 58.0]}, {"n": "1D", "c": "hs", "r": [51.42, 50.0, 59.29, 58.0]}, {"n": "学習室", "c": "study", "r": [59.29, 50.0, 63.35, 58.0]}, {"n": "1E", "c": "hs", "r": [63.35, 50.0, 71.48, 58.0]}, {"n": "1F", "c": "hs", "r": [71.48, 50.0, 79.61, 58.0]}, {"n": "", "c": "svc", "r": [23.64, 60.5, 39.36, 64.5]}, {"n": "", "c": "svc", "r": [43.3, 60.5, 59.68, 64.5]}, {"n": "", "c": "svc", "r": [63.61, 60.5, 79.61, 64.5]}], "3": [{"n": "3S", "c": "hs", "r": [23.64, 50.0, 31.5, 58.0]}, {"n": "3T", "c": "hs", "r": [31.5, 50.0, 39.36, 58.0]}, {"n": "2S", "c": "hs", "r": [43.56, 50.0, 51.42, 58.0]}, {"n": "2T", "c": "hs", "r": [51.42, 50.0, 59.29, 58.0]}, {"n": "学習室", "c": "study", "r": [59.29, 50.0, 63.35, 58.0]}, {"n": "1S", "c": "hs", "r": [63.35, 50.0, 71.48, 58.0]}, {"n": "1T", "c": "hs", "r": [71.48, 50.0, 79.61, 58.0]}, {"n": "", "c": "svc", "r": [23.64, 60.5, 39.36, 64.5]}, {"n": "", "c": "svc", "r": [43.3, 60.5, 59.68, 64.5]}, {"n": "", "c": "svc", "r": [63.61, 60.5, 79.61, 64.5]}], "4": [{"n": "2I", "c": "hs", "r": [23.64, 50.0, 31.5, 58.0]}, {"n": "2J", "c": "hs", "r": [31.5, 50.0, 39.36, 58.0]}, {"n": "2L", "c": "hs", "r": [43.56, 50.0, 51.42, 58.0]}, {"n": "2M", "c": "hs", "r": [51.42, 50.0, 59.29, 58.0]}, {"n": "学習室", "c": "study", "r": [59.29, 50.0, 63.35, 58.0]}, {"n": "1L", "c": "hs", "r": [63.35, 50.0, 71.48, 58.0]}, {"n": "1M", "c": "hs", "r": [71.48, 50.0, 79.61, 58.0]}, {"n": "", "c": "svc", "r": [23.64, 60.5, 39.36, 64.5]}, {"n": "", "c": "svc", "r": [43.3, 60.5, 59.68, 64.5]}, {"n": "", "c": "svc", "r": [63.61, 60.5, 79.61, 64.5]}]}, "tag": {"1": "マルチパーパスホール・研究室", "2": "高校 進学", "3": "中高一貫", "4": "高校 進学・特進"}, "pin": [68.8581081081081, 57, 17.6], "photos": [{"src": "photos/ichigokan.jpg", "cap": "1号館の外観"}, {"src": "photos/nakaniwa1.jpg", "cap": "北館と南館の間の中庭"}, {"src": "photos/pocket2.jpg", "cap": "ポケット（各階にある交流スペース）"}, {"src": "photos/tsuro.jpg", "cap": "北館と南館をつなぐ通路"}, {"src": "photos/skydeck.jpg", "cap": "スカイデッキ（1号館の屋上）"}, {"src": "photos/guide1.jpg", "cap": "フロアガイド（1号館の全階）"}]}, {"id": "san", "name": "3号館", "kind": "校舎", "box": [39, 94, 82, 104, 0, 16.6], "desc": "図書館・化学室・PC教室・レクチャールーム・オールイングリッシュゾーンなどがある4階建ての棟。中庭に面しています。図書館も3号館の一部で、西隣の講堂の建物の手前（南側）とかまぼこ型の部分にあります。", "floors": {"1": [{"n": "図書館", "c": "com", "r": [39, 82.0, 58, 95.0]}, {"n": "昇降口", "c": "com", "r": [58, 82.0, 64, 95.0]}, {"n": "", "c": "svc", "r": [64, 82.0, 68, 95.0]}, {"n": "化学室", "c": "spec", "r": [68, 82.0, 86, 95.0]}, {"n": "化学準備室", "c": "spec", "r": [86, 82.0, 94, 95.0]}, {"n": "PC教室1", "c": "spec", "r": [68, 98.0, 80, 104.0]}, {"n": "PC教室2", "c": "spec", "r": [80, 98.0, 92, 104.0]}], "2": [{"n": "ICT控室", "c": "adm", "r": [39, 82.0, 45, 95.0]}, {"n": "レクチャールーム", "c": "spec", "r": [45, 82.0, 64, 95.0]}, {"n": "", "c": "svc", "r": [64, 82.0, 68, 95.0]}, {"n": "オールイングリッシュゾーン", "c": "spec", "r": [68, 82.0, 77, 95.0]}, {"n": "事務室倉庫", "c": "svc", "r": [77, 82.0, 85.5, 95.0]}, {"n": "資料室", "c": "adm", "r": [85.5, 82.0, 94, 95.0]}], "3": [{"n": "1J", "c": "hs", "r": [45, 82.0, 54.5, 95.0]}, {"n": "1K", "c": "hs", "r": [54.5, 82.0, 64, 95.0]}, {"n": "", "c": "svc", "r": [64, 82.0, 68, 95.0]}, {"n": "3演習室A", "c": "study", "r": [68, 82.0, 77, 95.0]}, {"n": "2K", "c": "hs", "r": [77, 82.0, 85.5, 95.0]}, {"n": "3K", "c": "hs", "r": [85.5, 82.0, 94, 95.0]}], "4": [{"n": "AL①", "c": "study", "r": [45, 82.0, 54.5, 95.0]}, {"n": "AL②", "c": "study", "r": [54.5, 82.0, 64, 95.0]}, {"n": "", "c": "svc", "r": [64, 82.0, 68, 95.0]}, {"n": "3演習室B", "c": "study", "r": [68, 82.0, 77, 95.0]}, {"n": "歴史部部室", "c": "com", "r": [77, 82.0, 85.5, 95.0]}, {"n": "文化部合同部室", "c": "com", "r": [85.5, 82.0, 94, 95.0]}]}, "tag": {}, "pin": [80, 92, 17.6], "photos": [{"src": "photos/library.jpg", "cap": "図書館", "room": "図書館"}, {"src": "photos/aez.jpg", "cap": "オールイングリッシュゾーン", "room": "オールイングリッシュゾーン"}, {"src": "photos/nakaniwa.jpg", "cap": "中庭"}, {"src": "photos/lecture.jpg", "cap": "レクチャールーム", "room": "レクチャールーム"}, {"src": "photos/pc.jpg", "cap": "PC教室", "room": "PC教室1"}, {"src": "photos/san_air.jpg", "cap": "講堂・3号館・特別教室棟（空撮）"}, {"src": "photos/guide3.jpg", "cap": "フロアガイド（3号館の全階）"}]}, {"id": "sanN", "name": "3号館 特別教室棟", "kind": "校舎", "box": [37, 87, 120, 138, 0, 12.7], "desc": "理科・芸術・家庭科の特別教室が集まる3階建ての棟。1階 食物室・被服室、2階 生物室・物理室、3階 美術室・書道室。", "floors": {"1": [{"n": "食物室", "c": "spec", "r": [37.0, 120.0, 54.73, 130.0]}, {"n": "食物準備室", "c": "spec", "r": [54.73, 120.0, 59.27, 130.0]}, {"n": "被服準備室", "c": "spec", "r": [63.36, 120.0, 67.91, 130.0]}, {"n": "被服室", "c": "spec", "r": [67.91, 120.0, 87.0, 130.0]}, {"n": "", "c": "svc", "r": [47.0, 133.0, 54.27, 138.0]}, {"n": "", "c": "svc", "r": [81.55, 133.0, 87.0, 138.0]}], "2": [{"n": "生物室", "c": "spec", "r": [37.0, 120.0, 54.73, 130.0]}, {"n": "生物準備室", "c": "spec", "r": [54.73, 120.0, 59.27, 130.0]}, {"n": "物理準備室", "c": "spec", "r": [63.36, 120.0, 67.91, 130.0]}, {"n": "物理室", "c": "spec", "r": [67.91, 120.0, 87.0, 130.0]}, {"n": "", "c": "svc", "r": [47.0, 133.0, 54.27, 138.0]}, {"n": "", "c": "svc", "r": [81.55, 133.0, 87.0, 138.0]}], "3": [{"n": "美術室", "c": "spec", "r": [37.0, 120.0, 54.73, 130.0]}, {"n": "美術準備室", "c": "spec", "r": [54.73, 120.0, 59.27, 130.0]}, {"n": "書道準備室", "c": "spec", "r": [63.36, 120.0, 67.91, 130.0]}, {"n": "書道室", "c": "spec", "r": [67.91, 120.0, 87.0, 130.0]}, {"n": "", "c": "svc", "r": [47.0, 133.0, 54.27, 138.0]}, {"n": "", "c": "svc", "r": [81.55, 133.0, 87.0, 138.0]}]}, "tag": {}, "pin": [68, 129, 13.7], "photos": [{"src": "photos/biolab.jpg", "cap": "生物室での実験", "room": "生物室"}, {"src": "photos/san_air.jpg", "cap": "講堂・3号館・特別教室棟（空撮）。いちばん奥が特別教室棟"}, {"src": "photos/guide3.jpg", "cap": "フロアガイド（3号館の全階）"}]}, {"id": "ni", "name": "2号館", "kind": "校舎", "box": [86.7, 105.3, -4.3, 38.3, 0, 15.5], "desc": "1号館 南館の東隣、グラウンドの北東にある4階建ての校舎です。", "pin": [96, 17, 16.9], "photos": [{"src": "photos/ni_air.jpg", "cap": "2号館（空撮・手前が食堂）"}]}, {"id": "dosokai", "name": "同窓会室・硬式野球部室", "kind": "施設", "box": [6, 16, 128, 152, 0, 7.7], "desc": "体育館と講堂の間にある2階建ての棟です。2階が同窓会室、1階が硬式野球部の部室です。", "pin": [11.0, 140.0, 8.7]}, {"id": "kodo", "name": "講堂", "kind": "施設", "box": [13, 38, 92, 127, 0, 17.9], "desc": "式典や集会、発表会に使う講堂です。手前（南側）の部分とかまぼこ型の部分は図書館です。", "pin": [25.5, 106, 18.5], "photos": [{"src": "photos/kodo1.jpg", "cap": "講堂"}, {"src": "photos/kodo2.jpg", "cap": "講堂での講演会"}]}, {"id": "lib", "name": "3号館 図書館", "kind": "校舎", "box": [12.7, 38.3, 67.5, 92, 0, 10.1], "desc": "3号館の図書館です。建物は講堂の手前（南側）の部分と、丸いガラス張りのかまぼこ型の部分にあります。", "pin": [25.5, 72, 10.6], "photos": [{"src": "photos/library.jpg", "cap": "図書館"}]}, {"id": "gh", "name": "グリーンホール", "kind": "施設", "box": [16, 37, 127, 147, 0, 8.5], "desc": "講堂の北側にある、机が並ぶ大教室タイプのホールです。", "pin": [26.5, 140, 9], "photos": [{"src": "photos/gh.jpg", "cap": "グリーンホール（大教室）"}]}, {"id": "gym", "name": "体育館", "kind": "施設", "box": [-42.8, 5.8, 73, 162.8, 0, 16.4], "desc": "三角屋根の大きな体育館です。南側に2階建ての棟が付いています。", "pin": [-18.5, 132, 16.5], "photos": [{"src": "photos/gym2.jpg", "cap": "体育館（アリーナ）"}, {"src": "photos/gym.jpg", "cap": "体育館での全校集会"}]}, {"id": "shoku", "name": "食堂", "kind": "施設", "box": [90, 110, -50, -12, 0, 9.1], "desc": "グラウンドの東側にある食堂です。グラウンドに面した丸いテラスと、屋上のターコイズ色のデッキが目印です。", "pin": [103, -31, 9.5], "photos": [{"src": "photos/shoku1.jpg", "cap": "食堂"}, {"src": "photos/shoku2.jpg", "cap": "食堂のメニュー"}, {"src": "photos/shoku3.jpg", "cap": "お弁当の販売"}]}, {"id": "bushitsu", "name": "部室棟", "kind": "施設", "box": [37.2, 88.8, -110.8, -100.2, 0, 4.9], "desc": "グラウンドの南東にある、赤い屋根の細長い部室棟です。部室棟は、食堂と弓道場の間にもう1棟あります。", "pin": [63, -105.5, 5.2], "photos": [{"src": "photos/bushitsu.jpg", "cap": "部室棟（真上からの空撮）"}]}, {"id": "bushitsu2", "name": "部室棟（食堂の南）", "kind": "施設", "box": [96, 106, -76, -55, 0, 7.4], "desc": "食堂と弓道場の間にある2階建ての部室棟です。部室棟は、グラウンド南東の赤い屋根の棟と合わせて2か所あります。", "pin": [101, -65.5, 7.4]}, {"id": "kyudo", "name": "弓道場", "kind": "施設", "box": [94.2, 106.8, -105.8, -79.2, 0, 5.2], "desc": "グラウンドの東側、食堂の南にある弓道場です。土の矢道をはさんで、北に射場、南に的場があります。", "pin": [100.5, -92, 5.2], "photos": [{"src": "photos/kyudo.jpg", "cap": "弓道場"}, {"src": "photos/kyudo_air.jpg", "cap": "弓道場（空撮）"}]}, {"id": "field", "name": "人工芝グラウンド", "kind": "屋外", "box": [-93.5, 89.5, -91.5, 7.5, 0, 1.2], "desc": "400mトラックのある人工芝のグラウンドです。", "pin": [-22.0, -50.0, 0.5], "photos": [{"src": "photos/field.jpg", "cap": "人工芝グラウンド（空撮）"}, {"src": "photos/aerial2.jpg", "cap": "キャンパス全体（空撮）"}]}, {"id": "base", "name": "野球場", "kind": "屋外", "box": [-176, -44, 62, 187, 0, 1.2], "desc": "体育館の西側にある野球場です。", "pin": [-104, 125, 0.5], "photos": [{"src": "photos/baseball.jpg", "cap": "硬式野球グラウンド"}, {"src": "photos/aerial4.jpg", "cap": "野球場まわり（空撮）"}]}, {"id": "tennis", "name": "テニスコート", "kind": "屋外", "box": [-223.24, -132.76, 14.72, 113.28, 0, 1.2], "desc": "野球場の南西にあるテニスコート（7面）です。", "pin": [-178.0, 64.0, 0.5], "photos": [{"src": "photos/tennis.jpg", "cap": "テニスコート"}]}, {"id": "bike", "name": "駐輪場", "kind": "屋外", "box": [-144, -86, -20, 41, 0, 2.8], "desc": "屋根付きの駐輪場です。グラウンドとの間を正門からの通路が通っています。", "pin": [-115, 10.5, 2.7], "photos": [{"src": "photos/bike.jpg", "cap": "駐輪場（空撮）"}]}, {"id": "bus", "name": "バスプール", "kind": "屋外", "box": [-98, -61, 46, 60, 0, 1.2], "desc": "駐輪場と体育館の間にあるバスの乗り降り場です。", "pin": [-80, 53, 0.5]}, {"id": "gate", "name": "正門", "kind": "屋外", "box": [-112, -96, -84, -72, 0, 3], "desc": "正門から通路を北へ進むと、校舎・グラウンドがあります。", "pin": [-104, -78, 2.6], "photos": [{"src": "photos/gate.jpg", "cap": "正門と駐輪場"}, {"src": "photos/aerial3.jpg", "cap": "正門まわり（空撮）"}]}], "cats": {"jhs": {"n": "中学校 ホームルーム", "col": "#17A2A0"}, "hs": {"n": "高校 ホームルーム", "col": "#2D6BE0"}, "spec": {"n": "特別教室", "col": "#F0A23A"}, "study": {"n": "学習室・演習室", "col": "#8B6AD6"}, "adm": {"n": "職員室・管理", "col": "#6B7A90"}, "com": {"n": "共用施設", "col": "#E0577A"}, "svc": {"n": "階段・WC など", "col": "#C9CFD8"}}};</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+{
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const V = (x, y, z) => new THREE.Vector3(x, z, -y);     // Blender座標→three
+const B = DATA.buildings, FH = DATA.fh, BIG = ['minami','kita','san','sanN'];
+const byId = Object.fromEntries(B.map(b => [b.id, b]));
+
+// ---------- 3D
+const view = $('#view');
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+view.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#dfe6ee'); scene.fog = new THREE.Fog('#dfe6ee', 520, 1150);
+const pm = new THREE.PMREMGenerator(renderer);
+scene.environment = pm.fromScene(new RoomEnvironment(renderer), .04).texture;
+const camera = new THREE.PerspectiveCamera(34, 1, 2, 3000);
+const HOME = { pos: V(-262, -338, 262), tgt: V(-40, 46, 0) };
+camera.position.copy(HOME.pos);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.copy(HOME.tgt); controls.enableDamping = true; controls.dampingFactor = .08;
+controls.minDistance = 40; controls.maxDistance = 900; controls.maxPolarAngle = Math.PI * .47;
+controls.autoRotate = true; controls.autoRotateSpeed = .35;
+scene.add(new THREE.HemisphereLight('#eef3f8', '#bdb6aa', 1.1));
+const sun = new THREE.DirectionalLight('#fff2e2', 2.4);
+{ const az = 215 * Math.PI / 180, el = 42 * Math.PI / 180;
+  sun.position.copy(V(Math.sin(az) * Math.cos(el), Math.cos(az) * Math.cos(el), Math.sin(el)).multiplyScalar(420)); }
+sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096);
+Object.assign(sun.shadow.camera, { left: -280, right: 280, top: 280, bottom: -280, near: 10, far: 1100 });
+sun.shadow.bias = -.0003; sun.shadow.normalBias = .6;
+scene.add(sun);
+const occl = [];
+// data: URL の読み込みはページの制約で止められるため、自前でGLBに組み立ててから parse する
+async function loadModel(url, onProg) {
+  const res = await fetch(url); if (!res.ok) throw new Error(res.status);
+  const total = +res.headers.get('Content-Length') || 4589788, rd = res.body.getReader(), parts = []; let got = 0;
+  for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); got += value.length; onProg(got, total); }
+  const js = JSON.parse(await new Blob(parts).text());
+  const uri = js.buffers[0].uri, b64 = uri.slice(uri.indexOf(',') + 1); delete js.buffers[0].uri;
+  const bin = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+  const jb = new TextEncoder().encode(JSON.stringify(js)), jl = Math.ceil(jb.length / 4) * 4, bl = Math.ceil(bin.length / 4) * 4;
+  const out = new Uint8Array(12 + 8 + jl + 8 + bl), dv = new DataView(out.buffer);
+  dv.setUint32(0, 0x46546C67, true); dv.setUint32(4, 2, true); dv.setUint32(8, out.length, true);
+  dv.setUint32(12, jl, true); dv.setUint32(16, 0x4E4F534A, true); out.fill(0x20, 20, 20 + jl); out.set(jb, 20);
+  dv.setUint32(20 + jl, bl, true); dv.setUint32(24 + jl, 0x004E4942, true); out.set(bin, 28 + jl);
+  return new Promise((ok, ng) => new GLTFLoader().parse(out.buffer, '', ok, ng));
+}
+loadModel('campus.json', (l, t) => { $('#bar').style.width = Math.min(100, l / t * 100).toFixed(0) + '%'; $('#pct').textContent = (l / 1048576).toFixed(1) + ' MB'; }).then(g => {
+  g.scene.traverse(o => {
+    if (!o.isMesh) return;
+    o.castShadow = true; o.receiveShadow = true; occl.push(o);
+    const m = o.material;
+    if (m.name === 'turf') m.color.set('#55a251');
+    if (m.name === 'ground') o.castShadow = false;
+    if (m.name.startsWith('glass') || m.name === 'gh') { m.envMapIntensity = 1.2; }
+    else m.envMapIntensity = .35;
+  });
+  scene.add(g.scene);
+  $('#load').style.opacity = 0; setTimeout(() => $('#load').remove(), 600);
+}).catch(err => { console.error(err); $('#load p').textContent = '3Dモデルを読み込めませんでした。ページを開き直してください。'; });
+
+// 建物の当たり判定とハイライト
+const hitMat = new THREE.MeshBasicMaterial({ visible: false });
+const hlMat = new THREE.MeshBasicMaterial({ color: '#2f6fc4', transparent: true, opacity: .16, depthWrite: false });
+const hlLine = new THREE.LineBasicMaterial({ color: '#2f6fc4' });
+const flMat = new THREE.MeshBasicMaterial({ color: '#e0577a', transparent: true, opacity: .32, depthWrite: false });
+const hits = [];
+const boxGeo = b => { const [x0, x1, y0, y1, z0, z1] = b.box;
+  const g = new THREE.BoxGeometry(x1 - x0, z1 - z0, y1 - y0); g.translate((x0 + x1) / 2, (z0 + z1) / 2, -(y0 + y1) / 2); return g; };
+for (const b of B) { const m = new THREE.Mesh(boxGeo(b), hitMat); m.userData.id = b.id; hits.push(m); scene.add(m); }
+const hl = new THREE.Group(); scene.add(hl);
+const floorBand = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), flMat); floorBand.visible = false; scene.add(floorBand);
+
+// ---------- ラベル
+const labWrap = $('#labels'), mark = $('#mark');
+const labs = B.map(b => {
+  const d = document.createElement('div'); d.className = 'lab' + (BIG.includes(b.id) ? ' big' : '');
+  d.innerHTML = `<b>${esc(b.name)}</b><i></i><s></s>`; d.addEventListener('click', () => select(b.id, true));
+  labWrap.appendChild(d); return { b, d, p: V(...b.pin), vis: true };
+});
+labWrap.appendChild(mark);
+labs.sort((a, c) => (BIG.includes(c.b.id) ? 1 : 0) - (BIG.includes(a.b.id) ? 1 : 0));
+let tick = 0; const ray = new THREE.Raycaster(), tmp = new THREE.Vector3();
+function placeLabels() {
+  const W = innerWidth, H = innerHeight, rects = [];
+  tick++;
+  for (const L of labs) {
+    tmp.copy(L.p).project(camera);
+    let show = tmp.z < 1 && Math.abs(tmp.x) < 1.05 && Math.abs(tmp.y) < 1.05;
+    if (show && occl.length && tick % 10 === 0) {
+      const dir = L.p.clone().add(new THREE.Vector3(0, 2.5, 0)).sub(camera.position); const dist = dir.length();
+      ray.set(camera.position, dir.normalize()); ray.far = dist - 3;
+      L.vis = ray.intersectObjects(occl, false).length === 0;
+    }
+    show = show && L.vis;
+    const x = (tmp.x + 1) / 2 * W, y = (1 - tmp.y) / 2 * H;
+    L.d.style.transform = `translate(${x}px,${y}px) translate(-50%,-100%)`;
+    if (show) {   // 重なるラベルは優先度の低い方を隠す
+      const w = L.d.offsetWidth, h = 34, r = [x - w / 2, y - h - 30, x + w / 2, y - 30];
+      if (rects.some(o => !(r[2] < o[0] || o[2] < r[0] || r[3] < o[1] || o[3] < r[1]))) show = false; else rects.push(r);
+    }
+    L.d.classList.toggle('hide', !show);
+  }
+  if (markPos) { tmp.copy(markPos).project(camera);
+    mark.style.display = tmp.z < 1 ? 'flex' : 'none';
+    mark.style.left = (tmp.x + 1) / 2 * W + 'px'; mark.style.top = (1 - tmp.y) / 2 * H + 'px'; }
+}
+
+
+// ---------- 写真ポップアップ
+const pop = $('#pop'); let phs = [], phi = 0;
+function showPhoto(list, i) {
+  phs = list; phi = (i + list.length) % list.length; const p = phs[phi];
+  $('#popimg').src = p.src; $('#popimg').alt = p.cap; $('#popcap').textContent = p.cap;
+  $('#popno').textContent = phs.length > 1 ? `${phi + 1} / ${phs.length}` : '';
+  $('#popp').style.display = $('#popn').style.display = phs.length > 1 ? '' : 'none';
+  pop.classList.remove('open'); void pop.offsetWidth; pop.classList.add('open');
+}
+const hidePhoto = () => pop.classList.remove('open');
+$('#popx').addEventListener('click', hidePhoto);
+$('#popp').addEventListener('click', () => showPhoto(phs, phi - 1));
+$('#popn').addEventListener('click', () => showPhoto(phs, phi + 1));
+$('#popimg').addEventListener('click', () => { $('#lbimg').src = phs[phi].src; $('#lbcap').textContent = phs[phi].cap; $('#lb').classList.add('open'); });
+$('#lb').addEventListener('click', () => $('#lb').classList.remove('open'));
+addEventListener('keydown', e => { if (e.key === 'Escape') { $('#lb').classList.remove('open'); hidePhoto(); } });
+
+// ---------- 選択・パネル
+let cur = null, curFloor = null, selRoom = null, markPos = null, fly = null;
+const panel = $('#panel');
+function select(id, move) {
+  document.querySelectorAll('.hd .thumbs').forEach(x => x.remove());
+  const b = byId[id]; cur = b; selRoom = null; markPos = null; mark.style.display = 'none';
+  for (const L of labs) L.d.classList.toggle('on', L.b.id === id);
+  document.querySelectorAll('#chips button[data-id]').forEach(c => c.classList.toggle('on', c.dataset.id === id));
+  hl.clear(); const g = boxGeo(b); hl.add(new THREE.Mesh(g, hlMat)); hl.add(new THREE.LineSegments(new THREE.EdgesGeometry(g), hlLine));
+  $('#pk').textContent = b.kind; $('#pn').textContent = b.name; $('#pd').textContent = b.desc;
+  const fl = b.floors ? Object.keys(b.floors) : [];
+  $('#tabs').innerHTML = fl.map(f => `<button data-f="${f}">${f}F</button>`).join('');
+  $('#tabs').querySelectorAll('button').forEach(t => t.addEventListener('click', () => showFloor(t.dataset.f)));
+  if (fl.length) showFloor(fl[0]); else { $('#body').innerHTML = '<p class="note">※ 位置・大きさは概略です。</p>'; floorBand.visible = false; }
+  if (b.photos) {
+    $('#pd').insertAdjacentHTML('afterend', `<div class="thumbs">${b.photos.map((p, i) => `<button data-i="${i}" aria-label="${esc(p.cap)}の写真"><img src="${esc(p.src)}" alt=""></button>`).join('')}</div>`);
+    $('.hd .thumbs').querySelectorAll('button').forEach(x => x.addEventListener('click', () => showPhoto(b.photos, +x.dataset.i)));
+    setTimeout(() => { if (cur === b && !pop.classList.contains('open')) showPhoto(b.photos, 0); }, 650);
+  } else hidePhoto();
+  panel.classList.add('open'); offset();
+  if (move) flyTo(b);
+}
+function showFloor(f, room) {
+  const b = cur; curFloor = f;
+  $('#tabs').querySelectorAll('button').forEach(t => t.classList.toggle('on', t.dataset.f === f));
+  const rs = b.floors[f], [x0, x1, y0, y1] = b.box, pad = 1.2;
+  const minY = Math.min(...rs.map(r => r.r[1])) - pad, maxY = Math.max(...rs.map(r => r.r[3])) + pad;
+  const vx = x0 - pad, vw = x1 - x0 + pad * 2, vh = maxY - minY;
+  const rect = r => { const w = r.r[2] - r.r[0] - .4, h = r.r[3] - r.r[1] - .4, cx = (r.r[0] + r.r[2]) / 2, cy = -(r.r[1] + r.r[3]) / 2;
+    const col = DATA.cats[r.c].col, sel = room && room === r.n;
+    let t = '';
+    if (r.n) t = `<text data-cx="${cx}" data-cy="${cy}" text-anchor="middle">${esc(r.n)}</text>`;
+    return `<g><title>${esc(r.n || '階段・WCなど')}</title><rect class="r${sel ? ' sel' : ''}" data-n="${esc(r.n)}" x="${r.r[0] + .2}" y="${-r.r[3] + .2}" width="${w}" height="${h}" rx=".5" fill="${col}"/>${t}</g>`; };
+  const used = [...new Set(rs.map(r => r.c))];
+  $('#body').innerHTML =
+    (b.tag && b.tag[f] ? `<p id="ftag">${f}F ｜ ${esc(b.tag[f])}</p>` : '') +
+    `<div id="pw"><svg id="plan" style="width:${Math.max(innerWidth > 760 ? 380 : 300, vw * (innerWidth > 760 ? 10.5 : 6.2))}px" viewBox="${vx} ${-maxY} ${vw} ${vh + 5}" role="img" aria-label="${esc(b.name)} ${f}階の教室配置">
+      <rect x="${x0}" y="${-maxY + pad - .3}" width="${x1 - x0}" height="${vh - pad * 2 + .6}" rx=".6" fill="light-dark(#e3e8ef,#2a3547)" style="fill:var(--line)"/>
+      ${rs.map(rect).join('')}
+      <text x="${vx + 1}" y="${-minY + 3.6}" font-size="1.5" style="fill:var(--sub);stroke:none">北 ↑　（下が南）</text></svg></div>
+     <ul class="legend">${used.filter(c => c !== 'svc').concat(['svc']).filter(c => used.includes(c)).map(c => `<li><span style="background:${DATA.cats[c].col}"></span>${esc(DATA.cats[c].n)}</li>`).join('')}</ul>
+     <p class="note">※ 2026年度の教室配置。部屋の大きさ・位置は概略です。クラス名は「2A＝高校2年A組」「J1-A＝中学1年A組」。</p>`;
+  fitLabels($('#plan'));
+  $('#plan').querySelectorAll('rect.r').forEach(el => el.addEventListener('click', () => { if (el.dataset.n) pinRoom(b, f, el.dataset.n); }));
+  // 3Dで階を示す帯
+  const z0 = (f - 1) * FH, [bx0, bx1, by0, by1] = b.box;
+  floorBand.scale.set(bx1 - bx0 + 1.6, FH, by1 - by0 + 1.6); floorBand.position.copy(V((bx0 + bx1) / 2, (by0 + by1) / 2, z0 + FH / 2));
+  floorBand.visible = true;
+  if (room) { pinRoom(b, f, room, true);
+    const el = $('#plan rect.sel'), pw = $('#pw'); if (el) { const r = el.getBoundingClientRect(), p = pw.getBoundingClientRect(); pw.scrollLeft += r.left - p.left - p.width / 2 + r.width / 2; } }
+}
+// 部屋名を実際の文字幅で測り、枠に収まるよう 1行 or 2行・文字サイズを決める
+function fitLabels(svg) {
+  const NS = 'http://www.w3.org/2000/svg';
+  for (const tx of svg.querySelectorAll('text[data-cx]')) {
+    const rc = tx.previousElementSibling, W = +rc.getAttribute('width') - .5, H = +rc.getAttribute('height') - .5;
+    const cx = +tx.dataset.cx, cy = +tx.dataset.cy, name = tx.textContent, a = [...name];
+    tx.setAttribute('font-size', 1); tx.setAttribute('x', cx); tx.setAttribute('y', cy); tx.setAttribute('dominant-baseline', 'central');
+    const w1 = tx.getComputedTextLength() || a.length;               // 文字サイズ1のときの幅
+    const one = Math.min(2.4, W * .9 / w1, H * .5);
+    let best = { fs: one, lines: [name] };
+    if (a.length >= 4) {                                              // 2行に割る（読みやすい位置で）
+      const m = Math.ceil(a.length / 2), l1 = a.slice(0, m).join(''), l2 = a.slice(m).join('');
+      const two = Math.min(2.2, W * .9 / (w1 * m / a.length), H * .9 / 2.3);
+      if (two > one * 1.15) best = { fs: two, lines: [l1, l2] };
+    }
+    if (best.fs < .7) { tx.remove(); continue; }                     // 小さすぎる場合は省略（タップで名前表示）
+    tx.setAttribute('font-size', best.fs.toFixed(2));
+    if (best.lines.length === 2) {
+      tx.textContent = '';
+      best.lines.forEach((ln, k) => { const sp = document.createElementNS(NS, 'tspan');
+        sp.setAttribute('x', cx); sp.setAttribute('y', cy + (k ? .6 : -.6) * best.fs); sp.setAttribute('dominant-baseline', 'central');
+        sp.textContent = ln; tx.appendChild(sp); });
+    }
+  }
+}
+document.fonts && document.fonts.ready.then(() => { if (cur && cur.floors && curFloor) showFloor(curFloor); });
+function pinRoom(b, f, n, keep) {
+  const r = b.floors[f].find(r => r.n === n); if (!r) return;
+  if (!keep) { showFloor(f, n); return; }
+  markPos = V((r.r[0] + r.r[2]) / 2, (r.r[1] + r.r[3]) / 2, (f - 1) * FH + FH);
+  $('#markt').textContent = `${n}（${b.name} ${f}F）`; mark.style.display = 'flex';
+  const rp = (b.photos || []).findIndex(p => p.room === n); if (rp >= 0) showPhoto(b.photos, rp);
+}
+function flyTo(b) {
+  const [x0, x1, y0, y1, , z1] = b.box, c = V((x0 + x1) / 2, (y0 + y1) / 2, z1 * .4);
+  const size = Math.max(x1 - x0, y1 - y0, 30);
+  const dir = camera.position.clone().sub(controls.target).normalize();
+  if (dir.y < .45) { dir.y = .55; dir.normalize(); }
+  fly = { t: 0, p0: camera.position.clone(), t0: controls.target.clone(), p1: c.clone().add(dir.multiplyScalar(size * 2.4 + 70)), t1: c };
+  controls.autoRotate = false;
+}
+// パネルを開いている間は、3Dの中心を空いている側へずらす
+function offset() {
+  const W = innerWidth, H = innerHeight;
+  if (!panel.classList.contains('open')) { camera.clearViewOffset(); return; }
+  if (W > 760) camera.setViewOffset(W, H, panel.offsetWidth / 2 + 8, 0, W, H);
+  else camera.setViewOffset(W, H, 0, Math.min(panel.offsetHeight, H * .56) / 2, W, H);
+}
+$('#close').addEventListener('click', () => { panel.classList.remove('open'); offset(); hidePhoto(); hl.clear(); floorBand.visible = false; markPos = null; mark.style.display = 'none'; cur = null;
+  labs.forEach(L => L.d.classList.remove('on')); document.querySelectorAll('#chips button').forEach(c => c.classList.remove('on')); });
+
+// 建物チップ
+$('#chips').innerHTML = `<button class="tool" id="home">全体を見る</button>` + B.map(b => `<button data-id="${b.id}">${esc(b.name)}</button>`).join('');
+$('#chips').querySelectorAll('button[data-id]').forEach(c => c.addEventListener('click', () => select(c.dataset.id, true)));
+$('#home').addEventListener('click', () => { fly = { t: 0, p0: camera.position.clone(), t0: controls.target.clone(), p1: HOME.pos.clone(), t1: HOME.tgt.clone() }; });
+
+// 教室検索
+const ALL = []; for (const b of B) if (b.floors) for (const [f, rs] of Object.entries(b.floors)) for (const r of rs) if (r.n) ALL.push({ b, f, r });
+for (const b of B) ALL.push({ b, f: null, r: { n: b.name, c: 'com' } });
+const norm = s => s.normalize('NFKC').toLowerCase().replace(/[\s\-ー－]/g, '');
+const q = $('#q'), hitsEl = $('#hits');
+q.addEventListener('input', () => {
+  const k = norm(q.value); if (!k) { hitsEl.style.display = 'none'; return; }
+  const res = ALL.filter(a => norm(a.r.n).includes(k)).sort((a, c) => (norm(a.r.n) === k ? -1 : 0) - (norm(c.r.n) === k ? -1 : 0) || a.r.n.length - c.r.n.length).slice(0, 12);
+  hitsEl.innerHTML = res.length ? res.map((a, i) => `<button data-i="${ALL.indexOf(a)}"><span class="dot" style="background:${DATA.cats[a.r.c].col}"></span>${esc(a.r.n)}<em>${esc(a.f ? a.b.name + ' ' + a.f + 'F' : '建物・施設')}</em></button>`).join('')
+    : '<p class="note" style="padding:4px 14px 12px">見つかりませんでした</p>';
+  hitsEl.style.display = 'block';
+  hitsEl.querySelectorAll('button').forEach(btn => btn.addEventListener('click', () => {
+    const a = ALL[+btn.dataset.i]; hitsEl.style.display = 'none'; q.value = a.r.n; q.blur();
+    select(a.b.id, true); if (a.f) showFloor(a.f, a.r.n);
+  }));
+});
+q.addEventListener('keydown', e => { if (e.key === 'Enter') { const f = hitsEl.querySelector('button'); if (f) f.click(); } if (e.key === 'Escape') hitsEl.style.display = 'none'; });
+
+// クリックで建物を選ぶ（ドラッグとは区別）
+let down = null; const pointer = new THREE.Vector2();
+renderer.domElement.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY]; controls.autoRotate = false; fly = null; hitsEl.style.display = 'none'; });
+renderer.domElement.addEventListener('pointerup', e => {
+  if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6) return;
+  pointer.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
+  ray.setFromCamera(pointer, camera); ray.far = Infinity;
+  const h = ray.intersectObjects(hits, false); if (h.length) select(h[0].object.userData.id, true);
+});
+renderer.domElement.addEventListener('pointermove', e => {
+  pointer.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); ray.setFromCamera(pointer, camera); ray.far = Infinity;
+  renderer.domElement.style.cursor = ray.intersectObjects(hits, false).length ? 'pointer' : 'grab';
+});
+
+function resize() { renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; offset(); camera.updateProjectionMatrix(); }
+addEventListener('resize', resize); resize();
+const ease = t => t < .5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
+renderer.setAnimationLoop(() => {
+  if (fly) { fly.s ??= performance.now(); fly.t = Math.min(1, (performance.now() - fly.s) / 1100); const k = ease(fly.t);
+    camera.position.lerpVectors(fly.p0, fly.p1, k); controls.target.lerpVectors(fly.t0, fly.t1, k); if (fly.t >= 1) fly = null; }
+  controls.update(); renderer.render(scene, camera); placeLabels();
+});
+}
+</script>
+</body>
+</html>
