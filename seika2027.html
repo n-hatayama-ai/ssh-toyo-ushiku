@@ -51,6 +51,7 @@
   /* ヒーロー */
   #hero { min-height: 100vh; display: flex; align-items: flex-end; padding-bottom: 12vh; }
   .eyebrow { font-family: var(--mono); font-size: 12px; letter-spacing: .3em; color: var(--lime); margin-bottom: 22px; }
+  .eyebrow { line-height: 1.9; } @media (max-width: 480px) { .eyebrow { letter-spacing: .16em; font-size: 11px; } }
   .catch { font-family: var(--mincho); font-weight: 900; font-size: clamp(22px, 2.6vw, 34px); letter-spacing: .08em; margin-bottom: 10px; }
   h1 { font-weight: 900; font-size: clamp(48px, 9vw, 132px); line-height: 1; letter-spacing: -.01em; white-space: nowrap; }
   h1 .ch, .ch-t .ch { display: inline-block; opacity: 0; transform: translateY(.5em) rotateX(-80deg); transform-origin: 50% 100%; }
@@ -339,7 +340,7 @@
   <!-- ヒーロー -->
   <section id="hero" data-shape="date" data-a="1">
     <div class="wrap">
-      <p class="eyebrow">TOYO USHIKU SSH — STUDENT RESEARCH SHOWCASE 2027</p>
+      <p class="eyebrow">TOYO USHIKU SSH<br>STUDENT RESEARCH SHOWCASE 2027</p>
       <p class="catch">問いの、その先へ。</p>
       <h1 class="split">SSH探究成果発表会</h1>
       <div class="meta">
