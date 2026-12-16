@@ -303,7 +303,7 @@
 (() => {
   if (typeof SEIKA === 'undefined' || !SEIKA.open) return;
   const a = document.getElementById('seika'); a.querySelector('img').src = 'assets/seika2027/thumb.jpg';
-  a.querySelector('span').innerHTML = SEIKA.days > 0 ? `探究成果発表会<br>2.27まで あと<b>${SEIKA.days}</b>日` : SEIKA.days === 0 ? '探究成果発表会<br><b>本日開催</b>' : '探究成果発表会<br>ご来場ありがとうございました';
+  a.querySelector('span').innerHTML = SEIKA.days > 0 ? `SSH探究成果発表会<br>2.27まで あと<b>${SEIKA.days}</b>日` : SEIKA.days === 0 ? 'SSH探究成果発表会<br><b>本日開催</b>' : 'SSH探究成果発表会<br>ご来場ありがとうございました';
   if (location.search.includes('d=')) a.href += location.search;
   a.hidden = false; const f = () => a.classList.toggle('away', scrollY > innerHeight * .5); addEventListener('scroll', f, { passive: true }); f();
 })();
