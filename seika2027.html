@@ -339,6 +339,15 @@
     .td-nav a.main { flex-basis: 100%; }
   }
 
+  /* お礼版：発表会の翌日から（body.post）。.postonly＝お礼版だけ、.nopost＝お礼版では出さない、data-post＝お礼版での文言 */
+  body:not(.post) .postonly, body.post .nopost, body.post #venue { display: none !important; }
+  #thanks { padding-top: 14vh; padding-bottom: 14vh; }
+  #thanks .copy, #thanks .body { text-wrap: balance; word-break: auto-phrase; }
+  body.post .catch { font-size: clamp(14px, 4.9vw, 34px); white-space: nowrap; }
+  #thanks .label { margin-bottom: 14px; }
+  #thanks .td-nav { margin-top: 34px; }
+  #thanks [hidden], .cd-h[hidden] { display: none; }
+
   /* 公開期間外 */
   #closed { display: none; position: relative; z-index: 2; min-height: 100vh; align-items: center; justify-content: center; text-align: center; padding: 0 8vw; }
   body.off #closed { display: flex; }
@@ -456,7 +465,7 @@
       <nav class="td-nav" aria-label="当日のご案内">
         <a class="main" href="#venue" data-until="1300">会場への道のりを3Dで見る</a>
         <a href="#program" data-until="1300">プログラム</a>
-        <a id="tdPdf" href="assets/seika2027/youshi.pdf" download="SSH探究成果発表会2027_要旨集.pdf" hidden>要旨集（PDF）</a>
+        <a class="pdf" href="assets/seika2027/youshi.pdf" download="SSH探究成果発表会2027_要旨集.pdf" hidden>要旨集（PDF）</a>
         <a href="#access">交通・地図</a>
         <a href="tel:0298720350">電話で問い合わせる</a>
       </nav>
@@ -467,11 +476,11 @@
   <section id="hero" data-shape="date" data-a="1">
     <div class="wrap">
       <p class="eyebrow">TOYO USHIKU SSH<br>STUDENT RESEARCH SHOWCASE 2027</p>
-      <p class="catch">問いの、その先へ。</p>
+      <p class="catch" data-post="ご来場、ありがとうございました。">問いの、その先へ。</p>
       <h1 class="split">SSH探究成果発表会</h1>
       <div class="meta">
         <p class="date">2027.2.27<small>SAT</small></p>
-        <button class="cd" id="cd" type="button" aria-label="カウントダウン。押すと、科学のものさしに単位を切り替えます">
+        <button class="cd nopost" id="cd" type="button" aria-label="カウントダウン。押すと、科学のものさしに単位を切り替えます">
           <span class="cd-v" id="cdv">あと<b>--</b>日</span>
           <span class="cd-n" id="cdn"></span>
           <span class="cd-h" id="cdh"><i class="dots" id="cdd"></i>TAP — 科学のものさしで測る ↻</span>
@@ -479,6 +488,20 @@
       </div>
     </div>
     <div class="cue">SCROLL<i></i></div>
+  </section>
+
+  <!-- お礼版（発表会の翌日〜）だけに出る節 -->
+  <section id="thanks" class="rv postonly" data-shape="stars" data-a=".6">
+    <div class="wrap">
+      <p class="label">THANK YOU</p>
+      <p class="copy fade">問いに耳をかたむけてくださった皆さまへ。</p>
+      <p class="body fade">SSH探究成果発表会は、2027年2月27日に開催しました。ご来場の皆さま、生徒の探究を支えてくださった皆さまに、心よりお礼申し上げます。生徒たちの問いは、これからも続いていきます。</p>
+      <nav class="td-nav fade" aria-label="発表会のあとのご案内">
+        <a class="main" href="#ch1">生徒たちの歩みを見る</a>
+        <a class="pdf" href="assets/seika2027/youshi.pdf" download="SSH探究成果発表会2027_要旨集.pdf" hidden>要旨集（PDF）</a>
+        <a href="index.html">SSH特設サイトへ</a>
+      </nav>
+    </div>
   </section>
 
   <!-- 公開前の予告版だけに出る節 -->
@@ -548,7 +571,7 @@
         <span class="l" style="--i:0">1年間、生徒たちは</span>
         <span class="l" style="--i:1">自分の「問い」を追いかけてきた。</span>
         <span class="l" style="--i:2">その答えを、ことばにして</span>
-        <span class="l" style="--i:3">届ける日がやってくる。</span>
+        <span class="l" style="--i:3" data-post="2月27日、届けました。">届ける日がやってくる。</span>
       </p>
     </div>
   </section>
@@ -596,9 +619,9 @@
     <div class="ch-body wrap">
       <p class="label">CHAPTER 03 — SHOWCASE</p>
       <p class="decoded-tag">DECODED — 暗号を解いた人だけ、ひと足先に公開中</p>
-      <h2 class="ch-t split">発表の日へ</h2>
-      <p class="copy fade">その答えを、ことばにする日。</p>
-      <p class="body fade">ステージで聞く口頭発表と、すぐ目の前で語り合うポスター発表。生徒たちが1年間追いかけてきた問いに、2月27日、会いに来てください。</p>
+      <h2 class="ch-t split" data-post="発表の日">発表の日へ</h2>
+      <p class="copy fade" data-post="その答えを、ことばにした日。">その答えを、ことばにする日。</p>
+      <p class="body fade" data-post="ステージでの口頭発表と、すぐ目の前で語り合うポスター発表。2月27日、生徒たちは1年間追いかけてきた問いを、自分のことばで届けました。">ステージで聞く口頭発表と、すぐ目の前で語り合うポスター発表。生徒たちが1年間追いかけてきた問いに、2月27日、会いに来てください。</p>
       <div class="photos">
         <figure class="ph p1"><img src="assets/news/x-eigo2026-3.jpg" alt="英語による科学研究発表会のポスター会場" loading="lazy"></figure>
         <figure class="ph p2"><img src="assets/news/x-tankyuday-1.jpg" alt="ポスター発表" loading="lazy"></figure>
@@ -632,7 +655,7 @@
     <div class="ch-body wrap">
       <p class="label">SPECIAL GUESTS</p>
       <p class="decoded-tag">DECODED — 暗号を解いた人だけ、ひと足先に公開中</p>
-      <h2 class="ch-t split">当日、|案内役がやってくる。</h2>
+      <h2 class="ch-t split" data-post="案内役が、|やってきた。">当日、|案内役がやってくる。</h2>
       <p class="copy fade" id="guideCopy">ふたりの名前は、まだひみつ。</p>
       <div class="duo">
         <figure><img src="assets/news/chara-philo.png" alt="" id="c1"><figcaption id="n1">???</figcaption></figure>
@@ -679,10 +702,10 @@
       <p class="label">INFORMATION</p>
       <h2 class="info-h">開催概要</h2>
       <dl class="fade">
-        <dt>DATE</dt><dd>2027年2月27日（土）9:45〜13:00<small class="sub">受付 9:30〜（教育関係者の方は 9:15〜）</small></dd>
-        <dt>PLACE</dt><dd>東洋大学附属牛久中学校・高等学校<small class="sub">講堂・3号館（2階 受付／3階 ポスター）<a class="nopre" href="#venue">　会場への道のり（3D）↑</a></small></dd>
-        <dt>PRESENT</dt><dd>口頭発表・ポスター発表 ほか<small class="sub">どんな問いに出会えるかは、決まりしだいこのページでお知らせします。</small></dd>
-        <dt>ENTRY</dt><dd id="entry">本発表会は招待制です。
+        <dt>DATE</dt><dd>2027年2月27日（土）9:45〜13:00<small class="sub nopost">受付 9:30〜（教育関係者の方は 9:15〜）</small></dd>
+        <dt>PLACE</dt><dd>東洋大学附属牛久中学校・高等学校<small class="sub nopost">講堂・3号館（2階 受付／3階 ポスター）<a class="nopre" href="#venue">　会場への道のり（3D）↑</a></small><small class="sub postonly">講堂・3号館　<a href="campus3d/" target="_blank" rel="noopener">キャンパスを3Dで見る ↗</a></small></dd>
+        <dt>PRESENT</dt><dd>口頭発表・ポスター発表 ほか<small class="sub nopost">どんな問いに出会えるかは、決まりしだいこのページでお知らせします。</small></dd>
+        <dt class="nopost">ENTRY</dt><dd class="nopost" id="entry">本発表会は招待制です。
           <div class="en-open"><span class="en-due">申込締切　<b>2月19日（金）17:00</b><i id="enLeft" hidden></i></span><small class="sub">ご招待の方は、<span style="display:inline-block">案内状に記載のフォーム<span class="preonly">（QRコード）</span>から</span><span style="display:inline-block">お申し込みください。</span></small></div>
           <div class="en-closed" hidden><span class="en-due">お申し込みの受付は終了しました。</span><small class="sub" id="enAfter">ご不明な点は、下記の電話番号までお問い合わせください。</small></div>
           <small class="sub" id="enParents">保護者の方には、学校から文書でご案内します。</small></dd>
@@ -694,8 +717,8 @@
         <a href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=SSH%E6%8E%A2%E7%A9%B6%E6%88%90%E6%9E%9C%E7%99%BA%E8%A1%A8%E4%BC%9A%202027%EF%BC%88%E6%9D%B1%E6%B4%8B%E5%A4%A7%E5%AD%A6%E9%99%84%E5%B1%9E%E7%89%9B%E4%B9%85%E4%B8%AD%E5%AD%A6%E6%A0%A1%E3%83%BB%E9%AB%98%E7%AD%89%E5%AD%A6%E6%A0%A1%EF%BC%89&amp;dates=20270227T004500Z/20270227T040000Z&amp;ctz=Asia/Tokyo&amp;location=%E6%9D%B1%E6%B4%8B%E5%A4%A7%E5%AD%A6%E9%99%84%E5%B1%9E%E7%89%9B%E4%B9%85%E4%B8%AD%E5%AD%A6%E6%A0%A1%E3%83%BB%E9%AB%98%E7%AD%89%E5%AD%A6%E6%A0%A1%EF%BC%88%E8%8C%A8%E5%9F%8E%E7%9C%8C%E7%89%9B%E4%B9%85%E5%B8%82%E6%9F%8F%E7%94%B0%E7%94%BA1360-2%EF%BC%89&amp;details=%E3%80%90%E5%8F%97%E4%BB%98%E3%80%91%0A%E6%95%99%E8%82%B2%E9%96%A2%E4%BF%82%E8%80%85%E3%81%AE%E6%96%B9%209%3A15%E3%80%9C%EF%BC%883%E5%8F%B7%E9%A4%A82%E9%9A%8E%20%E3%83%AC%E3%82%AF%E3%83%81%E3%83%A3%E3%83%BC%E3%83%AB%E3%83%BC%E3%83%A0%EF%BC%89%0A%E4%BF%9D%E8%AD%B7%E8%80%85%E3%81%AE%E6%96%B9%209%3A30%E3%80%9C%EF%BC%88%E8%AC%9B%E5%A0%82%EF%BC%89%0A%E3%80%90%E9%96%8B%E4%BC%9A%E3%80%919%3A45%E3%80%80%E3%80%90%E7%B5%82%E4%BA%86%E3%80%9113%3A00%0A%E3%80%90%E6%8C%81%E3%81%A1%E7%89%A9%E3%80%91%E7%AD%86%E8%A8%98%E7%94%A8%E5%85%B7%E3%80%81%E5%8F%82%E5%8A%A0%E8%A8%BC%0A%E2%80%BB%E6%9C%AC%E7%99%BA%E8%A1%A8%E4%BC%9A%E3%81%AF%E6%8B%9B%E5%BE%85%E5%88%B6%E3%81%A7%E3%81%99%E3%80%82%E6%A0%A1%E5%86%85%E3%81%AB%E9%A7%90%E8%BB%8A%E3%82%B9%E3%83%9A%E3%83%BC%E3%82%B9%E3%81%AF%E3%81%82%E3%82%8A%E3%81%BE%E3%81%9B%E3%82%93%E3%80%82%0A%E8%A9%B3%E3%81%97%E3%81%8F%E3%81%AF%E7%89%B9%E8%A8%AD%E3%83%9A%E3%83%BC%E3%82%B8%E3%81%B8%0Ahttps%3A//n-hatayama-ai.github.io/ssh-toyo-ushiku/seika2027.html" target="_blank" rel="noopener">Googleカレンダー ↗</a>
       </div>
 
-      <h3 class="info-s nopre" id="program">PROGRAM</h3>
-      <ol class="tl fade nopre">
+      <h3 class="info-s nopre nopost" id="program">PROGRAM</h3>
+      <ol class="tl fade nopre nopost">
         <li><time>9:15</time><div><b>受付（教育関係者の方）</b><p>3号館2階 レクチャールームへ。</p></div></li>
         <li><time>9:30</time><div><b>受付（保護者の方）</b><p>講堂へ。</p></div></li>
         <li><time>9:45</time><div><b>開会行事</b><p>学校長挨拶・来賓紹介・来賓代表挨拶</p></div></li>
@@ -706,7 +729,10 @@
       </ol>
 
       <h3 class="info-s">NOTES</h3>
-      <ul class="notes fade">
+      <ul class="notes fade postonly">
+        <li><b>写真・資料</b>生徒の個人情報を守るため、当日の写真や発表資料のSNSへの投稿はご遠慮ください。</li>
+      </ul>
+      <ul class="notes fade nopost">
         <li><b>持ち物</b>筆記用具、参加証（申込完了メールの画面または印刷物）</li>
         <li><b>駐車場</b>校内に駐車スペースはありません。公共交通機関か近隣の有料駐車場をご利用ください。</li>
         <li><b>撮影・SNS</b>発表資料と生徒の個人情報を守るため、許可のない撮影とSNSへの投稿はご遠慮ください。</li>
@@ -719,7 +745,7 @@
       <div class="access fade">
         <p class="addr">〒300-1211　茨城県牛久市柏田町1360-2<small>東洋大学附属牛久中学校・高等学校</small></p>
         <ul class="notes">
-          <li><b>スクールバス</b><span style="display:inline-block;vertical-align:top">牛久駅から運行します。<br>行き（牛久駅発）8:50〜9:30<br>帰り（本校発）13:00〜13:30<br>※13:30以降は、<span style="display:inline-block">生徒の通学バスをご利用ください。</span></span></li>
+          <li class="nopost"><b>スクールバス</b><span style="display:inline-block;vertical-align:top">牛久駅から運行します。<br>行き（牛久駅発）8:50〜9:30<br>帰り（本校発）13:00〜13:30<br>※13:30以降は、<span style="display:inline-block">生徒の通学バスをご利用ください。</span></span></li>
           <li><b>路線バス</b>JR常磐線「牛久」駅 東口から約10分、「東洋高校入口」下車（牛久市コミュニティバス「かっぱ号」・関東鉄道バス）</li>
           <li><b>徒歩</b>JR常磐線「牛久」駅 東口から約25分</li>
         </ul>
@@ -755,6 +781,11 @@ if (!SEIKA.open && SEIKA.today < SEIKA.OPEN) document.body.classList.add('pre');
 else if (!SEIKA.open) {
   document.body.classList.add('off');
   if (SEIKA.today > SEIKA.CLOSE) $('#closedMsg').textContent = 'SSH探究成果発表会は終了しました。ご覧いただきありがとうございました。';
+}
+// お礼版：発表会の翌日から公開終了日まで
+if (SEIKA.open && SEIKA.today > SEIKA.EVENT) {
+  document.body.classList.add('post');
+  $$('[data-post]').forEach(e => { e.textContent = e.dataset.post; });
 }
 $$('.qc').forEach(b => b.addEventListener('click', () => b.setAttribute('aria-expanded', String(b.getAttribute('aria-expanded') !== 'true'))));   // 予告版の問いのカード
 $('#cal').hidden = SEIKA.today > SEIKA.EVENT;   // 発表会が終わったら予定の追加は出さない
@@ -926,7 +957,7 @@ if (SEIKA.unlocked('reveal')) {   // 当日：キャラクターを公開
 /* ---------- 要旨集：assets/seika2027/youshi.pdf を置けば自動でボタンが押せるようになる ---------- */
 fetch($('#dl').getAttribute('href'), { method: 'HEAD', cache: 'no-store' }).then(r => {
   if (!r.ok) return;
-  $('#tdPdf').hidden = false;   // 当日モードのボタンも出す
+  $$('a.pdf').forEach(e => { e.hidden = false; });   // 当日モードとお礼版のボタンも出す
   const a = $('#dl'); a.classList.remove('off'); a.removeAttribute('aria-disabled');
   const kb = +r.headers.get('content-length'); a.querySelector('em').textContent = kb ? (kb / 1048576).toFixed(1) + ' MB' : 'PDF';
 }).catch(() => {});
