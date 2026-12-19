@@ -1,0 +1,23 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//TOYO USHIKU SSH//Showcase 2027//JA
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:seika2027@ssh-toyo-ushiku
+DTSTAMP:20261219T000000Z
+DTSTART:20270227T004500Z
+DTEND:20270227T040000Z
+SUMMARY:SSH探究成果発表会 2027（東洋大学附属牛久中学校
+ ・高等学校）
+LOCATION:東洋大学附属牛久中学校・高等学校（茨城県牛
+ 久市柏田町1360-2）
+DESCRIPTION:【受付】\n教育関係者の方 9:15〜（3号館2階 レ
+ クチャールーム）\n保護者の方 9:30〜（講堂）\n【開会
+ 】9:45　【終了】13:00\n【持ち物】上履き、下足袋、筆
+ 記用具、参加証\n※本発表会は招待制です。校内に駐
+ 車スペースはありません。\n詳しくは特設ページへ\nht
+ tps://n-hatayama-ai.github.io/ssh-toyo-ushiku/seika2027.html
+URL:https://n-hatayama-ai.github.io/ssh-toyo-ushiku/seika2027.html
+END:VEVENT
+END:VCALENDAR
