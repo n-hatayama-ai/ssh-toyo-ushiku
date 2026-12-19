@@ -301,6 +301,44 @@
 
   footer { padding: 40px 7vw 60px; border-top: 1px solid var(--line); font-family: var(--mono); font-size: 12px; letter-spacing: .12em; color: var(--muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; background: var(--ink); }
 
+  /* 当日モード */
+  #today { min-height: 100vh; min-height: 100svh; display: flex; align-items: center; padding-top: 84px; padding-bottom: 48px; }
+  #today[hidden], #today [hidden] { display: none; }
+  #today .wrap { width: 100%; }
+  .td-h { font-weight: 900; font-size: clamp(30px, 5.4vw, 68px); line-height: 1.3; margin: 8px 0 10px; text-wrap: balance; word-break: auto-phrase; }
+  .td-n { font-size: clamp(15px, 1.5vw, 18px); color: #c9ced2; text-wrap: balance; }
+  .td-line { list-style: none; display: grid; grid-template-columns: repeat(5, 1fr); margin: 34px 0 28px; }
+  .td-line li { position: relative; padding: 18px 6px 0 0; border-top: 2px solid var(--line); color: #a6aaae; }
+  .td-line li::before { content: ''; position: absolute; left: 0; top: -6px; width: 10px; height: 10px; border-radius: 50%; background: #3a3f42; }
+  .td-line b { display: block; font-family: var(--latin); font-weight: 800; font-size: 20px; line-height: 1.2; }
+  .td-line span { display: block; margin-top: 4px; font-size: 13px; line-height: 1.5; }
+  .td-line li.past { border-color: var(--lime); }
+  .td-line li.past::before, .td-line li.now::before { background: var(--lime); }
+  .td-line li.now { color: var(--fg); }
+  .td-line li.now b { color: var(--lime); }
+  .td-line li.now::before { box-shadow: 0 0 0 5px rgba(215,255,59,.22), 0 0 16px var(--lime); }
+  .td-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
+  .td-c { padding: 18px 20px; border: 1px solid var(--line); border-radius: 8px; background: rgba(13,15,16,.9); }
+  .td-c small { display: block; font-size: 13px; color: var(--lime); }
+  .td-c b { display: block; margin-top: 4px; font-size: 20px; line-height: 1.45; }
+  .td-c p { margin-top: 4px; font-size: 14px; line-height: 1.7; color: #c9ced2; }
+  .td-note { margin-top: 16px; font-size: 14px; color: #c9ced2; text-wrap: balance; }
+  .td-nav { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+  .td-nav a { padding: 10px 20px; border: 1px solid var(--lime); border-radius: 999px; background: rgba(5,6,7,.88); color: var(--lime); font-size: 14px; font-weight: 700; text-decoration: none; }
+  .td-nav a.main, .td-nav a:hover, .td-nav a:focus-visible { background: var(--lime); color: #000; }
+  #program, #access { scroll-margin-top: 70px; }
+  @media (max-width: 760px) {
+    #today { align-items: flex-start; padding-top: 72px; }
+    .td-line { margin: 24px 0 20px; }
+    .td-line b { font-size: 16px; } .td-line span { font-size: 11px; }
+    .td-cards { grid-template-columns: 1fr 1fr; gap: 10px; }
+    .td-c { padding: 14px; } .td-c b { font-size: 16px; } .td-c small { font-size: 12px; }
+    .td-c:not(:last-child) { padding: 14px 12px; } .td-c:not(:last-child) b { font-size: min(16px, 4vw); white-space: nowrap; }
+    .td-c:last-child { grid-column: 1 / 3; }
+    .td-nav a { flex: 1 1 40%; text-align: center; padding: 11px 10px; }
+    .td-nav a.main { flex-basis: 100%; }
+  }
+
   /* 公開期間外 */
   #closed { display: none; position: relative; z-index: 2; min-height: 100vh; align-items: center; justify-content: center; text-align: center; padding: 0 8vw; }
   body.off #closed { display: flex; }
@@ -394,6 +432,37 @@
 </div>
 
 <main>
+  <!-- 当日モード：2月27日（日本時間）だけ先頭に出る。文言と時刻は下の PHASES -->
+  <section id="today" data-shape="date" data-a=".22" hidden>
+    <div class="wrap">
+      <p class="label">TODAY — 2.27 SAT</p>
+      <div aria-live="polite">
+        <h2 class="td-h" id="tdH"></h2>
+        <p class="td-n" id="tdN"></p>
+      </div>
+      <ol class="td-line" id="tdLine">
+        <li><b>8:50</b><span>行きのバス</span></li>
+        <li><b>9:15</b><span>受付<br>教育関係者</span></li>
+        <li><b>9:30</b><span>受付<br>保護者</span></li>
+        <li><b>9:45</b><span>開会</span></li>
+        <li><b>13:00</b><span>解散<br>帰りのバス</span></li>
+      </ol>
+      <div class="td-cards">
+        <div class="td-c" data-until="1300"><small>受付　教育関係者の方</small><b>3号館2階<br>レクチャールーム</b><p>9:15から</p></div>
+        <div class="td-c" data-until="1300"><small>受付　保護者の方</small><b>講堂</b><p>9:30から</p></div>
+        <div class="td-c"><small>スクールバス</small><b id="tdBus"></b><p id="tdBusN"></p></div>
+      </div>
+      <p class="td-note" data-until="945">フォームでお申し込みの方は、受付で参加証（申込完了メールの画面または印刷物）をご提示ください。</p>
+      <nav class="td-nav" aria-label="当日のご案内">
+        <a class="main" href="#venue" data-until="1300">会場への道のりを3Dで見る</a>
+        <a href="#program" data-until="1300">プログラム</a>
+        <a id="tdPdf" href="assets/seika2027/youshi.pdf" download="SSH探究成果発表会2027_要旨集.pdf" hidden>要旨集（PDF）</a>
+        <a href="#access">交通・地図</a>
+        <a href="tel:0298720350">電話で問い合わせる</a>
+      </nav>
+    </div>
+  </section>
+
   <!-- ヒーロー -->
   <section id="hero" data-shape="date" data-a="1">
     <div class="wrap">
@@ -625,7 +694,7 @@
         <a href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=SSH%E6%8E%A2%E7%A9%B6%E6%88%90%E6%9E%9C%E7%99%BA%E8%A1%A8%E4%BC%9A%202027%EF%BC%88%E6%9D%B1%E6%B4%8B%E5%A4%A7%E5%AD%A6%E9%99%84%E5%B1%9E%E7%89%9B%E4%B9%85%E4%B8%AD%E5%AD%A6%E6%A0%A1%E3%83%BB%E9%AB%98%E7%AD%89%E5%AD%A6%E6%A0%A1%EF%BC%89&amp;dates=20270227T004500Z/20270227T040000Z&amp;ctz=Asia/Tokyo&amp;location=%E6%9D%B1%E6%B4%8B%E5%A4%A7%E5%AD%A6%E9%99%84%E5%B1%9E%E7%89%9B%E4%B9%85%E4%B8%AD%E5%AD%A6%E6%A0%A1%E3%83%BB%E9%AB%98%E7%AD%89%E5%AD%A6%E6%A0%A1%EF%BC%88%E8%8C%A8%E5%9F%8E%E7%9C%8C%E7%89%9B%E4%B9%85%E5%B8%82%E6%9F%8F%E7%94%B0%E7%94%BA1360-2%EF%BC%89&amp;details=%E3%80%90%E5%8F%97%E4%BB%98%E3%80%91%0A%E6%95%99%E8%82%B2%E9%96%A2%E4%BF%82%E8%80%85%E3%81%AE%E6%96%B9%209%3A15%E3%80%9C%EF%BC%883%E5%8F%B7%E9%A4%A82%E9%9A%8E%20%E3%83%AC%E3%82%AF%E3%83%81%E3%83%A3%E3%83%BC%E3%83%AB%E3%83%BC%E3%83%A0%EF%BC%89%0A%E4%BF%9D%E8%AD%B7%E8%80%85%E3%81%AE%E6%96%B9%209%3A30%E3%80%9C%EF%BC%88%E8%AC%9B%E5%A0%82%EF%BC%89%0A%E3%80%90%E9%96%8B%E4%BC%9A%E3%80%919%3A45%E3%80%80%E3%80%90%E7%B5%82%E4%BA%86%E3%80%9113%3A00%0A%E3%80%90%E6%8C%81%E3%81%A1%E7%89%A9%E3%80%91%E7%AD%86%E8%A8%98%E7%94%A8%E5%85%B7%E3%80%81%E5%8F%82%E5%8A%A0%E8%A8%BC%0A%E2%80%BB%E6%9C%AC%E7%99%BA%E8%A1%A8%E4%BC%9A%E3%81%AF%E6%8B%9B%E5%BE%85%E5%88%B6%E3%81%A7%E3%81%99%E3%80%82%E6%A0%A1%E5%86%85%E3%81%AB%E9%A7%90%E8%BB%8A%E3%82%B9%E3%83%9A%E3%83%BC%E3%82%B9%E3%81%AF%E3%81%82%E3%82%8A%E3%81%BE%E3%81%9B%E3%82%93%E3%80%82%0A%E8%A9%B3%E3%81%97%E3%81%8F%E3%81%AF%E7%89%B9%E8%A8%AD%E3%83%9A%E3%83%BC%E3%82%B8%E3%81%B8%0Ahttps%3A//n-hatayama-ai.github.io/ssh-toyo-ushiku/seika2027.html" target="_blank" rel="noopener">Googleカレンダー ↗</a>
       </div>
 
-      <h3 class="info-s nopre">PROGRAM</h3>
+      <h3 class="info-s nopre" id="program">PROGRAM</h3>
       <ol class="tl fade nopre">
         <li><time>9:15</time><div><b>受付（教育関係者の方）</b><p>3号館2階 レクチャールームへ。</p></div></li>
         <li><time>9:30</time><div><b>受付（保護者の方）</b><p>講堂へ。</p></div></li>
@@ -646,7 +715,7 @@
           <a class="dl off" id="dl" href="assets/seika2027/youshi.pdf" download="SSH探究成果発表会2027_要旨集.pdf" aria-disabled="true"><i>↓</i><span>要旨集（PDF）</span><em>準備中</em></a></li>
       </ul>
 
-      <h3 class="info-s">ACCESS</h3>
+      <h3 class="info-s" id="access">ACCESS</h3>
       <div class="access fade">
         <p class="addr">〒300-1211　茨城県牛久市柏田町1360-2<small>東洋大学附属牛久中学校・高等学校</small></p>
         <ul class="notes">
@@ -857,6 +926,7 @@ if (SEIKA.unlocked('reveal')) {   // 当日：キャラクターを公開
 /* ---------- 要旨集：assets/seika2027/youshi.pdf を置けば自動でボタンが押せるようになる ---------- */
 fetch($('#dl').getAttribute('href'), { method: 'HEAD', cache: 'no-store' }).then(r => {
   if (!r.ok) return;
+  $('#tdPdf').hidden = false;   // 当日モードのボタンも出す
   const a = $('#dl'); a.classList.remove('off'); a.removeAttribute('aria-disabled');
   const kb = +r.headers.get('content-length'); a.querySelector('em').textContent = kb ? (kb / 1048576).toFixed(1) + ' MB' : 'PDF';
 }).catch(() => {});
@@ -868,8 +938,39 @@ $('#mq').innerHTML = (() => { const w = ['QUESTION', 'INQUIRY', 'DATA', 'PHILOSO
 /* ---------- カウントダウン：押すと「科学のものさし」に単位が切り替わる ---------- */
 const T = Date.parse(SEIKA.EVENT + 'T09:45:00+09:00');   // 開会 9:45（要項1211版）
 const jstDay = ms => new Date(ms + 9 * 3600e3).toISOString().slice(0, 10);
-// ?d= で日付を指定しているときは、その日の同じ時刻として数える（ローカルの確認用）
-const SHIFT = SEIKA.preview ? Date.parse(SEIKA.today + 'T00:00:00+09:00') - Date.parse(jstDay(Date.now()) + 'T00:00:00+09:00') : 0;
+// ?d= で日付を指定しているときは、その日の同じ時刻として数える。&t=09:20 で時刻も指定できる（ローカルの確認用）
+const TQ = SEIKA.preview ? (new URLSearchParams(location.search).get('t') || '').match(/^[0-2][0-9]:[0-5][0-9]$/) : null;
+const SHIFT = TQ ? Date.parse(`${SEIKA.today}T${TQ[0]}:00+09:00`) - Date.now()
+  : SEIKA.preview ? Date.parse(SEIKA.today + 'T00:00:00+09:00') - Date.parse(jstDay(Date.now()) + 'T00:00:00+09:00') : 0;
+
+/* ---------- 当日モード：[開始時刻, 見出し, 説明, 光らせる目盛り（0〜4、-1はなし）] ----------
+   口頭発表・ポスター発表などの時刻が決まったら、945 と 1300 の間に行を足すだけで切り替わる。 */
+const PHASES = [
+  [0,    '本日、開催します。', '受付は、教育関係者の方が9:15から、保護者の方が9:30からです。', -1],
+  [850,  '牛久駅から、スクールバスを運行中です。', '行きのバスは、牛久駅発 9:30 までです。', 0],
+  [915,  '教育関係者の方の受付を始めました。', '保護者の方の受付は、9:30から講堂で行います。', 1],
+  [930,  'ただいま、受付中です。', '9:45に、講堂で開会します。', 2],
+  [945,  'ただいま、開催中です。', '口頭発表・ポスター発表 ほか、13:00まで。', 3],
+  [1300, 'ご来場、ありがとうございました。', 'お気をつけてお帰りください。', 4],
+];
+const BUS = [
+  [0,    '行き　8:50〜9:30', '牛久駅発。帰りは、本校発 13:00〜13:30 です。'],
+  [931,  '帰り　13:00〜13:30', '本校発、牛久駅行き。13:30以降は、生徒の通学バスをご利用ください。'],
+  [1331, '生徒の通学バスをご利用ください', '来場者用のスクールバスは、13:30で終了しました。'],
+];
+const showToday = now => {
+  const on = jstDay(now) === SEIKA.EVENT; $('#today').hidden = !on;
+  if (!on) return;
+  const j = new Date(now + 9 * 3600e3), hm = j.getUTCHours() * 100 + j.getUTCMinutes();
+  const at = a => a.filter(x => hm >= x[0]).pop(), [, h, n, k] = at(PHASES), [, bh, bn] = at(BUS);
+  const set = (q, s) => { if ($(q).textContent !== s) $(q).textContent = s; };   // 変わったときだけ書きかえる（読み上げのくり返し防止）
+  set('#tdH', h); set('#tdN', n); set('#tdBus', bh); set('#tdBusN', bn);
+  $$('#tdLine li').forEach((l, i) => { l.classList.toggle('past', i < k); l.classList.toggle('now', i === k); });
+  $$('#today [data-until]').forEach(e => { e.hidden = hm >= +e.dataset.until; });
+};
+showToday(Date.now() + SHIFT);
+setInterval(() => showToday(Date.now() + SHIFT), 10000);
+
 // 申込締切：申込フォーム（申込フォーム作成.gs の DEADLINE）・案内状と同じ日時。変えるときは開催概要の表示とあわせて3か所とも直す
 const DUE = Date.parse('2027-02-19T17:00:00+09:00');
 const showEntry = now => {
