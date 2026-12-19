@@ -296,6 +296,25 @@
   body.off #closed { display: flex; }
   body.off main, body.off .marquee { display: none; }
 
+  /* 公開前の予告版（〜1/26）：ヒーロー・予告・開催概要だけを出す */
+  #teaser { display: none; }
+  body.pre #teaser { display: block; padding-top: 16vh; padding-bottom: 6vh; }
+  body.pre main > section:not(#hero):not(#teaser):not(#info), body.pre .marquee, body.pre .nopre { display: none; }
+  body:not(.pre) .preonly { display: none; }
+  #teaser .open { font-family: var(--latin); font-weight: 800; font-size: clamp(76px, 15vw, 190px); line-height: 1; letter-spacing: -.02em; color: var(--lime); margin: 14px 0 18px; }
+  #teaser .days { list-style: none; display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-top: 44px; }
+  #teaser .days li { border: 1px solid var(--line); border-radius: 6px; padding: 18px 18px 16px; background: rgba(5,6,7,.6); backdrop-filter: blur(6px); }
+  #teaser .days b { display: block; font-family: var(--latin); font-weight: 800; font-size: 30px; line-height: 1.2; }
+  #teaser .days small { display: block; margin-top: 4px; font-size: 13px; color: #a6aaae; }
+  #teaser .days li:last-child { border-color: var(--lime); }
+  #teaser .days li:last-child b { color: var(--lime); }
+  @media (max-width: 760px) {
+    #teaser .days { grid-template-columns: 1fr; gap: 8px; margin-top: 30px; }
+    #teaser .days li { display: flex; align-items: baseline; gap: 18px; padding: 12px 16px; }
+    #teaser .days b { font-size: 24px; min-width: 3em; }
+    #teaser .days small { margin: 0; }
+  }
+
   @media (max-width: 760px) {
     header { padding: 14px 18px; font-size: 10px; }
     .photos { grid-template-columns: 1fr 1fr; gap: 12px; }
@@ -353,6 +372,24 @@
       </div>
     </div>
     <div class="cue">SCROLL<i></i></div>
+  </section>
+
+  <!-- 公開前の予告版だけに出る節 -->
+  <section id="teaser" class="rv" data-shape="cloud" data-a=".5">
+    <div class="wrap">
+      <p class="label">COMING SOON</p>
+      <p class="open" data-day="ch1"></p>
+      <p class="copy fade">生徒たちの「問い」の物語が、ここで始まります。</p>
+      <p class="body fade">この特設ページは、<span data-day-jp="ch1"></span>から発表会の当日まで、少しずつ新しい内容を公開していきます。開催のご案内は、このページの下でご覧いただけます。</p>
+      <ol class="days fade">
+        <li><b data-day="ch1"></b><small>第1章 公開</small></li>
+        <li><b data-day="ch2"></b><small>第2章 公開</small></li>
+        <li><b data-day="ch3"></b><small>第3章 公開</small></li>
+        <li><b data-day="guide"></b><small>？？？</small></li>
+        <li><b data-day="reveal"></b><small>発表会 当日</small></li>
+      </ol>
+      <a class="btn" href="#info">日時・会場・お申し込みについて ↓</a>
+    </div>
   </section>
 
   <div class="marquee" aria-hidden="true"><div id="mq"></div></div>
@@ -496,9 +533,9 @@
       <h2 class="info-h">開催概要</h2>
       <dl class="fade">
         <dt>DATE</dt><dd>2027年2月27日（土）9:45〜13:00<small class="sub">受付 9:30〜（教育関係者の方は 9:15〜）</small></dd>
-        <dt>PLACE</dt><dd>東洋大学附属牛久中学校・高等学校<small class="sub">講堂・3号館（2階 受付／3階 ポスター）　<a href="#venue">会場への道のり（3D）↑</a></small></dd>
+        <dt>PLACE</dt><dd>東洋大学附属牛久中学校・高等学校<small class="sub">講堂・3号館（2階 受付／3階 ポスター）<a class="nopre" href="#venue">　会場への道のり（3D）↑</a></small></dd>
         <dt>PRESENT</dt><dd>口頭発表 代表4班 ／ ポスター発表 30件以上<small class="sub">口頭発表の班は決まり次第お知らせします。</small></dd>
-        <dt>ENTRY</dt><dd>本発表会は招待制です。<small class="sub">ご招待の方は、案内状に記載のフォームからお申し込みください。保護者の方には、学校から文書でご案内します。</small></dd>
+        <dt>ENTRY</dt><dd>本発表会は招待制です。<small class="sub">ご招待の方は、案内状に記載のフォーム<span class="preonly">（QRコード）</span>からお申し込みください。保護者の方には、学校から文書でご案内します。</small></dd>
       </dl>
 
       <h3 class="info-s">PROGRAM</h3>
@@ -559,7 +596,8 @@ if (local) $('#draft').hidden = false;
 /* ---------- 公開期間 ---------- */
 const WD = ['日','月','火','水','木','金','土'];
 const md = d => { const t = new Date(d + 'T00:00:00+09:00'); return [t.getMonth() + 1, t.getDate(), WD[t.getDay()]]; };
-if (!SEIKA.open) {
+if (!SEIKA.open && SEIKA.today < SEIKA.OPEN) document.body.classList.add('pre');   // 公開前は予告版
+else if (!SEIKA.open) {
   document.body.classList.add('off');
   if (SEIKA.today > SEIKA.CLOSE) $('#closedMsg').textContent = 'SSH探究成果発表会は終了しました。ご覧いただきありがとうございました。';
 }
@@ -852,7 +890,7 @@ function draw(t) {
 const secs = $$('[data-shape]');
 function pick() {
   const mid = innerHeight / 2; let best = secs[0], bd = 1e9;
-  for (const s of secs) { const r = s.getBoundingClientRect(); const d = r.top <= mid && r.bottom >= mid ? 0 : Math.min(Math.abs(r.top - mid), Math.abs(r.bottom - mid)); if (d < bd) { bd = d; best = s; } }
+  for (const s of secs) { if (!s.getClientRects().length) continue; const r = s.getBoundingClientRect(); const d = r.top <= mid && r.bottom >= mid ? 0 : Math.min(Math.abs(r.top - mid), Math.abs(r.bottom - mid)); if (d < bd) { bd = d; best = s; } }
   const locked = best.classList.contains('locked');
   setShape(locked ? 'cloud' : best.dataset.shape, (locked ? .4 : +best.dataset.a) * (mobile ? .55 : 1));
 }
