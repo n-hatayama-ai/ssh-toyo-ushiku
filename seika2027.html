@@ -270,6 +270,10 @@
   .cal a:hover, .cal a:focus-visible { background: var(--lime); color: #000; }
   @media (max-width: 760px) { .cal p { width: 100%; margin: 0; } .cal a { flex: 1 1 auto; text-align: center; padding: 12px 14px; } }
   .tbd { display: inline-block; margin-left: 10px; font-family: var(--mono); font-size: 11px; color: var(--muted); border: 1px solid var(--line); padding: 1px 8px; border-radius: 3px; vertical-align: middle; }
+  .en-due { display: block; margin-top: 8px; font-size: 16px; line-height: 1.7; }
+  .en-due b { color: var(--lime); font-weight: 700; white-space: nowrap; }
+  .en-due i { display: inline-block; margin-left: 10px; padding: 1px 10px; border: 1px solid var(--lime); border-radius: 99px; font-style: normal; font-size: 12px; color: var(--lime); white-space: nowrap; }
+  .en-due i[hidden], dd .sub[hidden] { display: none !important; }
   dd .sub { display: block; margin-top: 4px; font-size: 13px; color: var(--muted); }
   .info-s { font-family: var(--mono); font-weight: 400; font-size: 12px; letter-spacing: .3em; color: var(--lime); margin: 70px 0 22px; }
   .tl { list-style: none; position: relative; border-left: 1px solid var(--line); margin-left: 4.6em; }
@@ -609,7 +613,10 @@
         <dt>DATE</dt><dd>2027年2月27日（土）9:45〜13:00<small class="sub">受付 9:30〜（教育関係者の方は 9:15〜）</small></dd>
         <dt>PLACE</dt><dd>東洋大学附属牛久中学校・高等学校<small class="sub">講堂・3号館（2階 受付／3階 ポスター）<a class="nopre" href="#venue">　会場への道のり（3D）↑</a></small></dd>
         <dt>PRESENT</dt><dd>口頭発表・ポスター発表 ほか<small class="sub">どんな問いに出会えるかは、決まりしだいこのページでお知らせします。</small></dd>
-        <dt>ENTRY</dt><dd>本発表会は招待制です。<small class="sub">ご招待の方は、案内状に記載のフォーム<span class="preonly">（QRコード）</span>からお申し込みください。保護者の方には、学校から文書でご案内します。</small></dd>
+        <dt>ENTRY</dt><dd id="entry">本発表会は招待制です。
+          <div class="en-open"><span class="en-due">申込締切　<b>2月19日（金）17:00</b><i id="enLeft" hidden></i></span><small class="sub">ご招待の方は、<span style="display:inline-block">案内状に記載のフォーム<span class="preonly">（QRコード）</span>から</span><span style="display:inline-block">お申し込みください。</span></small></div>
+          <div class="en-closed" hidden><span class="en-due">お申し込みの受付は終了しました。</span><small class="sub" id="enAfter">ご不明な点は、下記の電話番号までお問い合わせください。</small></div>
+          <small class="sub" id="enParents">保護者の方には、学校から文書でご案内します。</small></dd>
       </dl>
       <!-- 予定の追加：日時・会場・受付を変えたら assets/seika2027/seika2027.ics とこのGoogleのリンクも直す -->
       <div class="cal fade" id="cal">
@@ -863,6 +870,17 @@ const T = Date.parse(SEIKA.EVENT + 'T09:45:00+09:00');   // 開会 9:45（要項
 const jstDay = ms => new Date(ms + 9 * 3600e3).toISOString().slice(0, 10);
 // ?d= で日付を指定しているときは、その日の同じ時刻として数える（ローカルの確認用）
 const SHIFT = SEIKA.preview ? Date.parse(SEIKA.today + 'T00:00:00+09:00') - Date.parse(jstDay(Date.now()) + 'T00:00:00+09:00') : 0;
+// 申込締切：申込フォーム（申込フォーム作成.gs の DEADLINE）・案内状と同じ日時。変えるときは開催概要の表示とあわせて3か所とも直す
+const DUE = Date.parse('2027-02-19T17:00:00+09:00');
+const showEntry = now => {
+  const closed = now >= DUE, left = Math.round((Date.parse('2027-02-19') - Date.parse(jstDay(now))) / 864e5), tag = $('#enLeft');
+  $('.en-open').hidden = closed; $('.en-closed').hidden = !closed;
+  tag.hidden = closed || left > 7;   // 1週間前から残り日数を出す
+  tag.textContent = left > 0 ? `あと${left}日` : '本日締切';
+  $('#enAfter').hidden = $('#enParents').hidden = jstDay(now) > SEIKA.EVENT;
+};
+showEntry(Date.now() + SHIFT);
+setInterval(() => showEntry(Date.now() + SHIFT), 10000);   // 開いたままでも17:00に切り替わる
 const fmt = n => n.toLocaleString('ja-JP');
 const z = n => String(n).padStart(2, '0');
 const MODES = [
