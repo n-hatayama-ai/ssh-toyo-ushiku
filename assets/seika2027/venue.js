@@ -30,7 +30,7 @@ const LIME = 0xd7ff3b;
   s += `<rect x="${X(39) + 3}" y="${Y(yn1) + 3}" width="${55 * sx - 6}" height="${6 * sx - 6}" rx="4" class="sv"/>`;
   s += `<text x="${X(66.5)}" y="${Y(101) + 6}" class="sn">階段・WC など</text>`;
   s += `<text x="${55 * sx / 2}" y="${22 * sx + 34}" class="dir">↓ 南（グラウンド側）</text>`;
-  sec.querySelector('.v-plan').innerHTML = `<svg viewBox="-4 -4 ${55 * sx + 8} ${22 * sx + 48}" role="img" aria-label="3号館3階の平面図。ポスター発表の教室は 1J・1K・3演習室A・2K・3K の5教室">${s}</svg>`;
+  sec.querySelector('.v-plan').innerHTML = `<svg viewBox="-4 -4 ${55 * sx + 8} ${22 * sx + 48}" role="img" aria-label="3号館3階の平面図。ポスター発表の教室は 1J・1K・3演習室A・2K・3K">${s}</svg>`;
 }
 
 /* ---------- カメラの立ち位置（各ステップ） ---------- */
@@ -52,7 +52,7 @@ const PINS = [
   { id: 'gate', p: [-104, -78, 3], t: '正門', on: [1] },
   { id: 'kodo', p: [25.5, 104, 19], t: '講堂', s: '受付（保護者）・開会・口頭発表', on: [2] },
   { id: 'lec', p: [54.5, 88.5, 2 * FH], t: 'レクチャールーム（3号館2階）', s: '受付（教育関係者）', on: [3] },
-  { id: 'f3', p: [69.5, 88.5, 3 * FH], t: '3号館3階', s: 'ポスター発表（5教室）', on: [4] },
+  { id: 'f3', p: [69.5, 88.5, 3 * FH], t: '3号館3階', s: 'ポスター発表', on: [4] },
   { id: 'kmae', p: [25.5, 92, 9.5], t: '講堂前', s: 'ポスター発表（1か所）', on: [4] },
 ];
 

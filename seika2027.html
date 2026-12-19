@@ -328,6 +328,7 @@
   .peek-end .body { margin: 0 auto; }
   .secret { font-family: var(--latin); font-weight: 800; font-size: clamp(72px, 13vw, 170px); line-height: 1.1; color: transparent; -webkit-text-stroke: 2px var(--lime); margin: 6px 0 20px; animation: secret 3.2s ease-in-out infinite; }
   @keyframes secret { 50% { opacity: .45; } }
+  #peek p, .qb > span, #info .tl p, #info .sub, .notes li { text-wrap: balance; }   /* 1〜2文字だけの行を残さない */
   .peek-note { margin-top: 18px; font-size: 13px; color: #a6aaae; }
   @media (max-width: 900px) { .qcs { grid-template-columns: 1fr 1fr; } }
   @media (max-width: 600px) { .qcs { grid-template-columns: 1fr; gap: 10px; margin-top: 30px; } .qc { min-height: 190px; } .qf b { font-size: 20px; } .peek-end { margin-top: 9vh; } }
@@ -457,10 +458,10 @@
         </button>
       </div>
       <div class="peek-end fade">
-        <p class="copy">では、2月27日に出会える問いは？</p>
+        <p class="copy"><span style="display:inline-block">では、2月27日に</span><span style="display:inline-block">出会える問いは？</span></p>
         <p class="secret" aria-label="まだひみつ">？？？</p>
-        <p class="body">ステージで聞く、口頭発表。すぐ目の前で語り合う、ポスター発表。<br>気になったら、その場で生徒に質問してみてください。</p>
-        <p class="peek-note">※カードは、これまでの活動の紹介です。当日発表する研究は、決まりしだいこのページでお知らせします。</p>
+        <p class="body"><span style="display:inline-block">ステージで聞く、口頭発表。</span><span style="display:inline-block">すぐ目の前で語り合う、</span><span style="display:inline-block">ポスター発表。</span><br><span style="display:inline-block">気になったら、その場で生徒に</span><span style="display:inline-block">質問してみてください。</span></p>
+        <p class="peek-note"><span style="display:inline-block">※カードは、これまでの活動の紹介です。</span><span style="display:inline-block">当日発表する研究は、</span><span style="display:inline-block">決まりしだいこのページでお知らせします。</span></p>
       </div>
     </div>
   </section>
@@ -524,7 +525,7 @@
       <p class="decoded-tag">DECODED — 暗号を解いた人だけ、ひと足先に公開中</p>
       <h2 class="ch-t split">発表の日へ</h2>
       <p class="copy fade">その答えを、ことばにする日。</p>
-      <p class="body fade">代表4班の口頭発表と、30件を超えるポスター発表。1年間の探究の成果を、2月27日に発表します。</p>
+      <p class="body fade">ステージで聞く口頭発表と、すぐ目の前で語り合うポスター発表。生徒たちが1年間追いかけてきた問いに、2月27日、会いに来てください。</p>
       <div class="photos">
         <figure class="ph p1"><img src="assets/news/x-eigo2026-3.jpg" alt="英語による科学研究発表会のポスター会場" loading="lazy"></figure>
         <figure class="ph p2"><img src="assets/news/x-tankyuday-1.jpg" alt="ポスター発表" loading="lazy"></figure>
@@ -585,14 +586,14 @@
       <div class="v-steps">
         <div class="v-step"><div class="v-card"><p class="label">VENUE</p><h2>会場への道のり</h2><p>当日の会場は、講堂と3号館です。スクロールすると、正門から会場までを3Dでたどれます。</p></div></div>
         <div class="v-step"><div class="v-card"><p class="label">01 — GATE</p><h3>正門</h3><p>正門から通路を北へ進むと、校舎とグラウンドがあります。</p></div></div>
-        <div class="v-step"><div class="v-card"><p class="label">02 — AUDITORIUM</p><h3><em>9:30</em>講堂</h3><p>保護者の方の受付です。開会行事（9:45）と口頭発表（10:15）も講堂で行います。</p></div></div>
+        <div class="v-step"><div class="v-card"><p class="label">02 — AUDITORIUM</p><h3><em>9:30</em>講堂</h3><p>保護者の方の受付です。開会行事（9:45）と口頭発表も講堂で行います。</p></div></div>
         <div class="v-step"><div class="v-card"><p class="label">03 — LECTURE ROOM</p><h3><em>9:15</em>3号館2階 レクチャールーム</h3><p>教育関係者の方の受付です。</p></div></div>
-        <div class="v-step"><div class="v-card"><p class="label">04 — POSTER SESSION</p><h3><em>11:30</em>3号館3階 ＋ 講堂前</h3><p>ポスター発表は、3号館3階の5教室と講堂前の、あわせて6か所で行います。</p></div></div>
+        <div class="v-step"><div class="v-card"><p class="label">04 — POSTER SESSION</p><h3>3号館3階 ＋ 講堂前</h3><p>ポスター発表は、3号館3階の教室と講堂前で行います。</p></div></div>
       </div>
     </div>
     <div class="wrap v-after rv">
       <p class="label">FLOOR MAP</p>
-      <h3>3号館3階 ― ポスター発表の5教室</h3>
+      <h3>3号館3階 ― ポスター発表の教室</h3>
       <div class="v-plan fade"></div>
       <p class="fade">このほか、講堂前でも発表します。位置・大きさは概略です。</p>
       <a class="btn" href="campus3d/" target="_blank" rel="noopener">キャンパス全体を3Dで見る ↗</a>
@@ -607,7 +608,7 @@
       <dl class="fade">
         <dt>DATE</dt><dd>2027年2月27日（土）9:45〜13:00<small class="sub">受付 9:30〜（教育関係者の方は 9:15〜）</small></dd>
         <dt>PLACE</dt><dd>東洋大学附属牛久中学校・高等学校<small class="sub">講堂・3号館（2階 受付／3階 ポスター）<a class="nopre" href="#venue">　会場への道のり（3D）↑</a></small></dd>
-        <dt>PRESENT</dt><dd><span class="nopre">口頭発表 代表4班 ／ ポスター発表 30件以上<small class="sub">口頭発表の班は決まり次第お知らせします。</small></span><span class="preonly">口頭発表・ポスター発表 ほか<small class="sub">くわしい内容は、決まりしだいこのページでお知らせします。</small></span></dd>
+        <dt>PRESENT</dt><dd>口頭発表・ポスター発表 ほか<small class="sub">どんな問いに出会えるかは、決まりしだいこのページでお知らせします。</small></dd>
         <dt>ENTRY</dt><dd>本発表会は招待制です。<small class="sub">ご招待の方は、案内状に記載のフォーム<span class="preonly">（QRコード）</span>からお申し込みください。保護者の方には、学校から文書でご案内します。</small></dd>
       </dl>
       <!-- 予定の追加：日時・会場・受付を変えたら assets/seika2027/seika2027.ics とこのGoogleのリンクも直す -->
@@ -622,10 +623,9 @@
         <li><time>9:15</time><div><b>受付（教育関係者の方）</b><p>3号館2階 レクチャールームへ。</p></div></li>
         <li><time>9:30</time><div><b>受付（保護者の方）</b><p>講堂へ。</p></div></li>
         <li><time>9:45</time><div><b>開会行事</b><p>学校長挨拶・来賓紹介・来賓代表挨拶</p></div></li>
-        <li><time>10:15</time><div><b>口頭発表</b><p>代表4班（発表10分＋質疑応答）</p></div></li>
-        <li><time>11:15</time><div><b>移動・休憩</b></div></li>
-        <li><time>11:30</time><div><b>ポスター発表</b><p>15分×4ラウンド（発表5分・質疑5分・入れ替え5分）。5教室と講堂前の6か所で、聞きたい発表を選んで回れます。</p></div></li>
-        <li><time>12:40</time><div><b>指導講評・閉会行事</b><p>運営指導委員長講評</p></div></li>
+        <li><div><b>口頭発表</b><p>代表の生徒がステージに立ち、探究の道のりを語ります。</p></div></li>
+        <li><div><b>ポスター発表</b><p>聞きたい発表を選んで回れます。気になったことは、その場で生徒に質問してみてください。</p></div></li>
+        <li><div><b>指導講評・閉会行事</b><p>くわしい時間割は、決まりしだいこのページでお知らせします。</p></div></li>
         <li><time>13:00</time><div><b>解散</b><p>スクールバス（本校発）13:00〜13:30<br>※13:30以降は、<span style="display:inline-block">生徒の通学バスをご利用ください。</span></p></div></li>
       </ol>
 
