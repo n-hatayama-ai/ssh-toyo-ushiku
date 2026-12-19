@@ -304,8 +304,35 @@
 
   /* 公開前の予告版（〜1/26）：ヒーロー・予告・開催概要だけを出す */
   #teaser { display: none; }
+  body:not(.pre) #peek { display: none; }
+  #peek { padding-top: 18vh; padding-bottom: 4vh; }
+  .peek-h { font-weight: 900; font-size: clamp(30px, 4.8vw, 62px); line-height: 1.3; margin: 12px 0 20px; word-break: keep-all; }
+  .qcs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 44px; }
+  .qc { all: unset; box-sizing: border-box; display: grid; position: relative; min-height: 250px; overflow: hidden; cursor: pointer; border: 1px solid var(--line); border-radius: 8px; background: rgba(13,15,16,.9); transition: border-color .3s, transform .4s var(--ease); -webkit-tap-highlight-color: transparent; }
+  .qc:hover { border-color: var(--lime); transform: translateY(-4px); }
+  .qc:focus-visible { outline: 2px solid var(--lime); outline-offset: 3px; }
+  .qc > span { grid-area: 1 / 1; box-sizing: border-box; padding: 22px; transition: opacity .5s, transform .6s var(--ease); }
+  .qf { display: flex; flex-direction: column; justify-content: space-between; gap: 18px; }
+  .qf i { font-style: normal; font-family: var(--latin); font-weight: 800; font-size: 15px; letter-spacing: .08em; color: var(--lime); }
+  .qf b { font-family: var(--mincho); font-weight: 900; font-size: clamp(19px, 1.75vw, 23px); line-height: 1.65; }
+  .qf u { font-size: 12px; text-decoration: none; color: #a6aaae; }
+  .qb { display: flex; align-items: flex-end; opacity: 0; transform: translateY(14px); background: #101a06; }
+  .qb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .qb::after { content: ''; position: absolute; inset: 0; background: linear-gradient(rgba(5,6,7,.1), rgba(5,6,7,.88) 58%); }
+  .qb > span { position: relative; z-index: 1; font-size: 14px; line-height: 1.75; color: var(--fg); }
+  .qc[aria-expanded="true"] { border-color: var(--lime); }
+  .qc[aria-expanded="true"] .qf { opacity: 0; }
+  .qc[aria-expanded="true"] .qb { opacity: 1; transform: none; }
+  .qc[aria-expanded="false"] .qb { visibility: hidden; }
+  .peek-end { margin-top: 12vh; text-align: center; }
+  .peek-end .body { margin: 0 auto; }
+  .secret { font-family: var(--latin); font-weight: 800; font-size: clamp(72px, 13vw, 170px); line-height: 1.1; color: transparent; -webkit-text-stroke: 2px var(--lime); margin: 6px 0 20px; animation: secret 3.2s ease-in-out infinite; }
+  @keyframes secret { 50% { opacity: .45; } }
+  .peek-note { margin-top: 18px; font-size: 13px; color: #a6aaae; }
+  @media (max-width: 900px) { .qcs { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 600px) { .qcs { grid-template-columns: 1fr; gap: 10px; margin-top: 30px; } .qc { min-height: 190px; } .qf b { font-size: 20px; } .peek-end { margin-top: 9vh; } }
   body.pre #teaser { display: block; padding-top: 16vh; padding-bottom: 6vh; }
-  body.pre main > section:not(#hero):not(#teaser):not(#info), body.pre .marquee, body.pre .nopre { display: none; }
+  body.pre main > section:not(#hero):not(#teaser):not(#peek):not(#info), body.pre .marquee, body.pre .nopre { display: none; }
   body:not(.pre) .preonly { display: none; }
   #teaser .open { font-family: var(--latin); font-weight: 800; font-size: clamp(76px, 15vw, 190px); line-height: 1; letter-spacing: -.02em; color: var(--lime); margin: 14px 0 18px; }
   #teaser .days { list-style: none; display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-top: 44px; }
@@ -395,6 +422,46 @@
         <li><b data-day="reveal"></b><small>発表会 当日</small></li>
       </ol>
       <a class="btn" href="#info">日時・会場・お申し込みについて ↓</a>
+    </div>
+  </section>
+
+  <section id="peek" class="rv" data-shape="q" data-a=".35">
+    <div class="wrap">
+      <p class="label">WHAT WILL YOU FIND?</p>
+      <h2 class="peek-h">「えっ、そんなこと<wbr>調べたの？」が、<wbr>きっと見つかる。</h2>
+      <p class="body fade">東洋大牛久の生徒たちが、これまでに追いかけてきた問いの一部です。気になるカードを押してみてください。</p>
+      <div class="qcs fade">
+        <button class="qc" type="button" aria-expanded="false">
+          <span class="qf"><i>Q1</i><b>川をおおう厄介者が、<br>イヤなにおいを消す？</b><u>押してのぞく ＋</u></span>
+          <span class="qb"><img src="assets/news/x-nagae2026-2.jpg" alt="" loading="lazy"><span>特定外来生物ナガエツルノゲイトウに、市販品と同等以上のアンモニア消臭効果があることを、生徒たちが検証で見つけました。</span></span>
+        </button>
+        <button class="qc" type="button" aria-expanded="false">
+          <span class="qf"><i>Q2</i><b>カキの殻とペットボトルで、<br>道路はつくれる？</b><u>押してのぞく ＋</u></span>
+          <span class="qb"><img src="assets/news/x-asphalt.jpg" alt="" loading="lazy"><span>捨てられてしまう資源を使った「エコアスファルト」の開発に、地域の企業と一緒に取り組んでいます。</span></span>
+        </button>
+        <button class="qc" type="button" aria-expanded="false">
+          <span class="qf"><i>Q3</i><b>牛久の大豆は、<br>宇宙食になれる？</b><u>押してのぞく ＋</u></span>
+          <span class="qb"><img src="assets/news/inq-soy.jpg" alt="" loading="lazy"><span>地域の大豆「牛久大豆Ⅱ」の可能性を、途上国の農業支援や宇宙日本食まで広げて考え、全国大会で発表しました。</span></span>
+        </button>
+        <button class="qc" type="button" aria-expanded="false">
+          <span class="qf"><i>Q4</i><b>AIがつくる動画は、<br>物理の法則を守れる？</b><u>押してのぞく ＋</u></span>
+          <span class="qb"><span>動画をつくるAIに物理エンジンを組み合わせ、動きの正しさを高める研究です。学会で優秀賞を受けました。</span></span>
+        </button>
+        <button class="qc" type="button" aria-expanded="false">
+          <span class="qf"><i>Q5</i><b>化粧品えらび、<br>信じるのはSNS？ 科学？</b><u>押してのぞく ＋</u></span>
+          <span class="qb"><img src="assets/news/x-eigo2026-1.jpg" alt="" loading="lazy"><span>高校生がどちらの情報に動かされるのかをアンケートで調べ、研究発表会で英語で発表しました。</span></span>
+        </button>
+        <button class="qc" type="button" aria-expanded="false">
+          <span class="qf"><i>Q6</i><b>コーヒーのかすから、<br>燃料は生まれる？</b><u>押してのぞく ＋</u></span>
+          <span class="qb"><span>捨てられるコーヒーかすから新しい燃料のもとを取り出し、使えるかどうかを確かめる研究です。</span></span>
+        </button>
+      </div>
+      <div class="peek-end fade">
+        <p class="copy">では、2月27日に出会える問いは？</p>
+        <p class="secret" aria-label="まだひみつ">？？？</p>
+        <p class="body">ステージで聞く、口頭発表。すぐ目の前で語り合う、ポスター発表。<br>気になったら、その場で生徒に質問してみてください。</p>
+        <p class="peek-note">※カードは、これまでの活動の紹介です。当日発表する研究は、決まりしだいこのページでお知らせします。</p>
+      </div>
     </div>
   </section>
 
@@ -540,7 +607,7 @@
       <dl class="fade">
         <dt>DATE</dt><dd>2027年2月27日（土）9:45〜13:00<small class="sub">受付 9:30〜（教育関係者の方は 9:15〜）</small></dd>
         <dt>PLACE</dt><dd>東洋大学附属牛久中学校・高等学校<small class="sub">講堂・3号館（2階 受付／3階 ポスター）<a class="nopre" href="#venue">　会場への道のり（3D）↑</a></small></dd>
-        <dt>PRESENT</dt><dd>口頭発表 代表4班 ／ ポスター発表 30件以上<small class="sub">口頭発表の班は決まり次第お知らせします。</small></dd>
+        <dt>PRESENT</dt><dd><span class="nopre">口頭発表 代表4班 ／ ポスター発表 30件以上<small class="sub">口頭発表の班は決まり次第お知らせします。</small></span><span class="preonly">口頭発表・ポスター発表 ほか<small class="sub">くわしい内容は、決まりしだいこのページでお知らせします。</small></span></dd>
         <dt>ENTRY</dt><dd>本発表会は招待制です。<small class="sub">ご招待の方は、案内状に記載のフォーム<span class="preonly">（QRコード）</span>からお申し込みください。保護者の方には、学校から文書でご案内します。</small></dd>
       </dl>
       <!-- 予定の追加：日時・会場・受付を変えたら assets/seika2027/seika2027.ics とこのGoogleのリンクも直す -->
@@ -550,8 +617,8 @@
         <a href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=SSH%E6%8E%A2%E7%A9%B6%E6%88%90%E6%9E%9C%E7%99%BA%E8%A1%A8%E4%BC%9A%202027%EF%BC%88%E6%9D%B1%E6%B4%8B%E5%A4%A7%E5%AD%A6%E9%99%84%E5%B1%9E%E7%89%9B%E4%B9%85%E4%B8%AD%E5%AD%A6%E6%A0%A1%E3%83%BB%E9%AB%98%E7%AD%89%E5%AD%A6%E6%A0%A1%EF%BC%89&amp;dates=20270227T004500Z/20270227T040000Z&amp;ctz=Asia/Tokyo&amp;location=%E6%9D%B1%E6%B4%8B%E5%A4%A7%E5%AD%A6%E9%99%84%E5%B1%9E%E7%89%9B%E4%B9%85%E4%B8%AD%E5%AD%A6%E6%A0%A1%E3%83%BB%E9%AB%98%E7%AD%89%E5%AD%A6%E6%A0%A1%EF%BC%88%E8%8C%A8%E5%9F%8E%E7%9C%8C%E7%89%9B%E4%B9%85%E5%B8%82%E6%9F%8F%E7%94%B0%E7%94%BA1360-2%EF%BC%89&amp;details=%E3%80%90%E5%8F%97%E4%BB%98%E3%80%91%0A%E6%95%99%E8%82%B2%E9%96%A2%E4%BF%82%E8%80%85%E3%81%AE%E6%96%B9%209%3A15%E3%80%9C%EF%BC%883%E5%8F%B7%E9%A4%A82%E9%9A%8E%20%E3%83%AC%E3%82%AF%E3%83%81%E3%83%A3%E3%83%BC%E3%83%AB%E3%83%BC%E3%83%A0%EF%BC%89%0A%E4%BF%9D%E8%AD%B7%E8%80%85%E3%81%AE%E6%96%B9%209%3A30%E3%80%9C%EF%BC%88%E8%AC%9B%E5%A0%82%EF%BC%89%0A%E3%80%90%E9%96%8B%E4%BC%9A%E3%80%919%3A45%E3%80%80%E3%80%90%E7%B5%82%E4%BA%86%E3%80%9113%3A00%0A%E3%80%90%E6%8C%81%E3%81%A1%E7%89%A9%E3%80%91%E4%B8%8A%E5%B1%A5%E3%81%8D%E3%80%81%E4%B8%8B%E8%B6%B3%E8%A2%8B%E3%80%81%E7%AD%86%E8%A8%98%E7%94%A8%E5%85%B7%E3%80%81%E5%8F%82%E5%8A%A0%E8%A8%BC%0A%E2%80%BB%E6%9C%AC%E7%99%BA%E8%A1%A8%E4%BC%9A%E3%81%AF%E6%8B%9B%E5%BE%85%E5%88%B6%E3%81%A7%E3%81%99%E3%80%82%E6%A0%A1%E5%86%85%E3%81%AB%E9%A7%90%E8%BB%8A%E3%82%B9%E3%83%9A%E3%83%BC%E3%82%B9%E3%81%AF%E3%81%82%E3%82%8A%E3%81%BE%E3%81%9B%E3%82%93%E3%80%82%0A%E8%A9%B3%E3%81%97%E3%81%8F%E3%81%AF%E7%89%B9%E8%A8%AD%E3%83%9A%E3%83%BC%E3%82%B8%E3%81%B8%0Ahttps%3A//n-hatayama-ai.github.io/ssh-toyo-ushiku/seika2027.html" target="_blank" rel="noopener">Googleカレンダー ↗</a>
       </div>
 
-      <h3 class="info-s">PROGRAM</h3>
-      <ol class="tl fade">
+      <h3 class="info-s nopre">PROGRAM</h3>
+      <ol class="tl fade nopre">
         <li><time>9:15</time><div><b>受付（教育関係者の方）</b><p>3号館2階 レクチャールームへ。</p></div></li>
         <li><time>9:30</time><div><b>受付（保護者の方）</b><p>講堂へ。</p></div></li>
         <li><time>9:45</time><div><b>開会行事</b><p>学校長挨拶・来賓紹介・来賓代表挨拶</p></div></li>
@@ -613,6 +680,7 @@ else if (!SEIKA.open) {
   document.body.classList.add('off');
   if (SEIKA.today > SEIKA.CLOSE) $('#closedMsg').textContent = 'SSH探究成果発表会は終了しました。ご覧いただきありがとうございました。';
 }
+$$('.qc').forEach(b => b.addEventListener('click', () => b.setAttribute('aria-expanded', String(b.getAttribute('aria-expanded') !== 'true'))));   // 予告版の問いのカード
 $('#cal').hidden = SEIKA.today > SEIKA.EVENT;   // 発表会が終わったら予定の追加は出さない
 $$('[data-unlock]').forEach(s => { if (!SEIKA.unlocked(s.dataset.unlock)) s.classList.add('locked'); });
 $$('[data-day]').forEach(e => { const [m, d] = md(SEIKA.UNLOCK[e.dataset.day]); e.textContent = m + '.' + String(d).padStart(2, '0'); });
