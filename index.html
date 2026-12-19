@@ -299,11 +299,15 @@
 
 <a class="seika" id="seika" href="seika2027.html" hidden><img alt="" width="428" height="241"><span></span><u>特設ページをひらく</u></a>
 <script src="seika.js"></script>
+<script>/* 緊急のお知らせ：古いものが残らないよう、1分ごとに別の番号で読み込む */
+document.write('<script src="assets/seika2027/notice.js?t=' + Math.floor(Date.now() / 6e4) + '"><\/script>');</script>
 <script>
 (() => {
   if (typeof SEIKA === 'undefined' || !SEIKA.open) return;
   const a = document.getElementById('seika'); a.querySelector('img').src = 'assets/seika2027/thumb.jpg';
   a.querySelector('span').innerHTML = SEIKA.days > 0 ? `SSH探究成果発表会<br>2.27まで あと<b>${SEIKA.days}</b>日` : SEIKA.days === 0 ? 'SSH探究成果発表会<br><b>本日開催</b>' : 'SSH探究成果発表会<br>ご来場ありがとうございました';
+  const nk = typeof NOTICE === 'undefined' ? '' : NOTICE.kind, nw = { '中止': '中止のお知らせ', '延期': '延期のお知らせ', '変更': '時間変更のお知らせ' }[nk];   // 緊急のお知らせ
+  if (nw && !(nk === '変更' && SEIKA.days < 0)) a.querySelector('span').innerHTML = `SSH探究成果発表会<br><b style="font-size:18px;margin:0;color:#ffb52e">${nw}</b>`;
   if (location.search.includes('d=')) a.href += location.search;
   a.hidden = false; const f = () => a.classList.toggle('away', scrollY > innerHeight * .5); addEventListener('scroll', f, { passive: true }); f();
 })();

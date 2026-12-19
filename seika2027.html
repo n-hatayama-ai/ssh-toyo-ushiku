@@ -348,6 +348,23 @@
   #thanks .td-nav { margin-top: 34px; }
   #thanks [hidden], .cd-h[hidden] { display: none; }
 
+  /* 緊急のお知らせ（assets/seika2027/notice.js）。.tm＝もとの時刻が入っている所 */
+  #notice { --nc: #ffb52e; padding-top: 96px; padding-bottom: 28px; }
+  #notice[hidden], #notice [hidden] { display: none; }
+  #notice.ok { --nc: var(--lime); }
+  .nt { padding: 26px 30px 28px; border: 2px solid var(--nc); border-radius: 10px; background: #0d0f10; }
+  .nt small { display: block; font-size: 13px; color: #c9ced2; }
+  .nt h2 { margin: 2px 0 10px; font-weight: 900; font-size: clamp(25px, 4vw, 46px); line-height: 1.4; color: var(--nc); text-wrap: balance; word-break: auto-phrase; }
+  .nt p { max-width: 40em; font-size: 16px; white-space: pre-line; }
+  .nt .td-nav a { border-color: var(--nc); color: var(--nc); }
+  .nt .td-nav a:hover, .nt .td-nav a:focus-visible { background: var(--nc); color: #000; }
+  body.stop main > section:not(#notice), body.stop .marquee { display: none !important; }
+  body.stop #notice { min-height: 82vh; min-height: 82svh; display: flex; align-items: center; }
+  body.stop #notice .wrap { width: 100%; }
+  body.chg .tm, body:not(.chg) .chgonly { display: none !important; }
+  body.noticed:not(.stop) #today { min-height: 0; padding-top: 30px; }
+  @media (max-width: 760px) { #notice { padding-top: 70px; } .nt { padding: 18px 18px 20px; } .nt p { font-size: 15px; } }
+
   /* 公開期間外 */
   #closed { display: none; position: relative; z-index: 2; min-height: 100vh; align-items: center; justify-content: center; text-align: center; padding: 0 8vw; }
   body.off #closed { display: flex; }
@@ -384,7 +401,7 @@
   @media (max-width: 900px) { .qcs { grid-template-columns: 1fr 1fr; } }
   @media (max-width: 600px) { .qcs { grid-template-columns: 1fr; gap: 10px; margin-top: 30px; } .qc { min-height: 190px; } .qf b { font-size: 20px; } .peek-end { margin-top: 9vh; } }
   body.pre #teaser { display: block; padding-top: 16vh; padding-bottom: 6vh; }
-  body.pre main > section:not(#hero):not(#teaser):not(#peek):not(#info), body.pre .marquee, body.pre .nopre { display: none; }
+  body.pre main > section:not(#notice):not(#hero):not(#teaser):not(#peek):not(#info), body.pre .marquee, body.pre .nopre { display: none; }
   body:not(.pre) .preonly { display: none; }
   #teaser .open { font-family: var(--latin); font-weight: 800; font-size: clamp(76px, 15vw, 190px); line-height: 1; letter-spacing: -.02em; color: var(--lime); margin: 14px 0 18px; }
   #teaser .days { list-style: none; display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-top: 44px; }
@@ -441,6 +458,20 @@
 </div>
 
 <main>
+  <!-- 緊急のお知らせ：assets/seika2027/notice.js に種類を入れたときだけ出る -->
+  <section id="notice" data-shape="stars" data-a=".3" hidden>
+    <div class="wrap"><div class="nt">
+      <small id="ntFor">SSH探究成果発表会（2027年2月27日）</small>
+      <h2 id="ntH"></h2>
+      <p id="ntB"></p>
+      <small id="ntT" style="margin-top:10px"></small>
+      <nav class="td-nav" aria-label="お問い合わせ">
+        <a href="tel:0298720350">電話 029-872-0350</a>
+        <a id="ntSite" href="index.html">SSH特設サイトへ</a>
+      </nav>
+    </div></div>
+  </section>
+
   <!-- 当日モード：2月27日（日本時間）だけ先頭に出る。文言と時刻は下の PHASES -->
   <section id="today" data-shape="date" data-a=".22" hidden>
     <div class="wrap">
@@ -480,7 +511,7 @@
       <h1 class="split">SSH探究成果発表会</h1>
       <div class="meta">
         <p class="date">2027.2.27<small>SAT</small></p>
-        <button class="cd nopost" id="cd" type="button" aria-label="カウントダウン。押すと、科学のものさしに単位を切り替えます">
+        <button class="cd nopost tm" id="cd" type="button" aria-label="カウントダウン。押すと、科学のものさしに単位を切り替えます">
           <span class="cd-v" id="cdv">あと<b>--</b>日</span>
           <span class="cd-n" id="cdn"></span>
           <span class="cd-h" id="cdh"><i class="dots" id="cdd"></i>TAP — 科学のものさしで測る ↻</span>
@@ -682,8 +713,8 @@
       <div class="v-steps">
         <div class="v-step"><div class="v-card"><p class="label">VENUE</p><h2>会場への道のり</h2><p>当日の会場は、講堂と3号館です。スクロールすると、正門から会場までを3Dでたどれます。</p></div></div>
         <div class="v-step"><div class="v-card"><p class="label">01 — GATE</p><h3>正門</h3><p>正門から通路を北へ進むと、校舎とグラウンドがあります。</p></div></div>
-        <div class="v-step"><div class="v-card"><p class="label">02 — AUDITORIUM</p><h3><em>9:30</em>講堂</h3><p>保護者の方の受付です。開会行事（9:45）と口頭発表も講堂で行います。</p></div></div>
-        <div class="v-step"><div class="v-card"><p class="label">03 — LECTURE ROOM</p><h3><em>9:15</em>3号館2階 レクチャールーム</h3><p>教育関係者の方の受付です。</p></div></div>
+        <div class="v-step"><div class="v-card"><p class="label">02 — AUDITORIUM</p><h3><em class="tm">9:30</em>講堂</h3><p>保護者の方の受付です。開会行事<span class="tm">（9:45）</span>と口頭発表も講堂で行います。</p></div></div>
+        <div class="v-step"><div class="v-card"><p class="label">03 — LECTURE ROOM</p><h3><em class="tm">9:15</em>3号館2階 レクチャールーム</h3><p>教育関係者の方の受付です。</p></div></div>
         <div class="v-step"><div class="v-card"><p class="label">04 — POSTER SESSION</p><h3>3号館3階 ＋ 講堂前</h3><p>ポスター発表は、3号館3階の教室と講堂前で行います。</p></div></div>
       </div>
     </div>
@@ -702,7 +733,7 @@
       <p class="label">INFORMATION</p>
       <h2 class="info-h">開催概要</h2>
       <dl class="fade">
-        <dt>DATE</dt><dd>2027年2月27日（土）9:45〜13:00<small class="sub nopost">受付 9:30〜（教育関係者の方は 9:15〜）</small></dd>
+        <dt>DATE</dt><dd>2027年2月27日（土）<span class="tm">9:45〜13:00</span><small class="sub chgonly">時刻は、このページの先頭のお知らせをご確認ください。</small><small class="sub nopost tm">受付 9:30〜（教育関係者の方は 9:15〜）</small></dd>
         <dt>PLACE</dt><dd>東洋大学附属牛久中学校・高等学校<small class="sub nopost">講堂・3号館（2階 受付／3階 ポスター）<a class="nopre" href="#venue">　会場への道のり（3D）↑</a></small><small class="sub postonly">講堂・3号館　<a href="campus3d/" target="_blank" rel="noopener">キャンパスを3Dで見る ↗</a></small></dd>
         <dt>PRESENT</dt><dd>口頭発表・ポスター発表 ほか<small class="sub nopost">どんな問いに出会えるかは、決まりしだいこのページでお知らせします。</small></dd>
         <dt class="nopost">ENTRY</dt><dd class="nopost" id="entry">本発表会は招待制です。
@@ -711,14 +742,14 @@
           <small class="sub" id="enParents">保護者の方には、学校から文書でご案内します。</small></dd>
       </dl>
       <!-- 予定の追加：日時・会場・受付を変えたら assets/seika2027/seika2027.ics とこのGoogleのリンクも直す -->
-      <div class="cal fade" id="cal">
+      <div class="cal fade tm" id="cal">
         <p>予定をカレンダーに追加</p>
         <a href="assets/seika2027/seika2027.ics" type="text/calendar">iPhone・Outlook など</a>
         <a href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=SSH%E6%8E%A2%E7%A9%B6%E6%88%90%E6%9E%9C%E7%99%BA%E8%A1%A8%E4%BC%9A%202027%EF%BC%88%E6%9D%B1%E6%B4%8B%E5%A4%A7%E5%AD%A6%E9%99%84%E5%B1%9E%E7%89%9B%E4%B9%85%E4%B8%AD%E5%AD%A6%E6%A0%A1%E3%83%BB%E9%AB%98%E7%AD%89%E5%AD%A6%E6%A0%A1%EF%BC%89&amp;dates=20270227T004500Z/20270227T040000Z&amp;ctz=Asia/Tokyo&amp;location=%E6%9D%B1%E6%B4%8B%E5%A4%A7%E5%AD%A6%E9%99%84%E5%B1%9E%E7%89%9B%E4%B9%85%E4%B8%AD%E5%AD%A6%E6%A0%A1%E3%83%BB%E9%AB%98%E7%AD%89%E5%AD%A6%E6%A0%A1%EF%BC%88%E8%8C%A8%E5%9F%8E%E7%9C%8C%E7%89%9B%E4%B9%85%E5%B8%82%E6%9F%8F%E7%94%B0%E7%94%BA1360-2%EF%BC%89&amp;details=%E3%80%90%E5%8F%97%E4%BB%98%E3%80%91%0A%E6%95%99%E8%82%B2%E9%96%A2%E4%BF%82%E8%80%85%E3%81%AE%E6%96%B9%209%3A15%E3%80%9C%EF%BC%883%E5%8F%B7%E9%A4%A82%E9%9A%8E%20%E3%83%AC%E3%82%AF%E3%83%81%E3%83%A3%E3%83%BC%E3%83%AB%E3%83%BC%E3%83%A0%EF%BC%89%0A%E4%BF%9D%E8%AD%B7%E8%80%85%E3%81%AE%E6%96%B9%209%3A30%E3%80%9C%EF%BC%88%E8%AC%9B%E5%A0%82%EF%BC%89%0A%E3%80%90%E9%96%8B%E4%BC%9A%E3%80%919%3A45%E3%80%80%E3%80%90%E7%B5%82%E4%BA%86%E3%80%9113%3A00%0A%E3%80%90%E6%8C%81%E3%81%A1%E7%89%A9%E3%80%91%E7%AD%86%E8%A8%98%E7%94%A8%E5%85%B7%E3%80%81%E5%8F%82%E5%8A%A0%E8%A8%BC%0A%E2%80%BB%E6%9C%AC%E7%99%BA%E8%A1%A8%E4%BC%9A%E3%81%AF%E6%8B%9B%E5%BE%85%E5%88%B6%E3%81%A7%E3%81%99%E3%80%82%E6%A0%A1%E5%86%85%E3%81%AB%E9%A7%90%E8%BB%8A%E3%82%B9%E3%83%9A%E3%83%BC%E3%82%B9%E3%81%AF%E3%81%82%E3%82%8A%E3%81%BE%E3%81%9B%E3%82%93%E3%80%82%0A%E8%A9%B3%E3%81%97%E3%81%8F%E3%81%AF%E7%89%B9%E8%A8%AD%E3%83%9A%E3%83%BC%E3%82%B8%E3%81%B8%0Ahttps%3A//n-hatayama-ai.github.io/ssh-toyo-ushiku/seika2027.html" target="_blank" rel="noopener">Googleカレンダー ↗</a>
       </div>
 
-      <h3 class="info-s nopre nopost" id="program">PROGRAM</h3>
-      <ol class="tl fade nopre nopost">
+      <h3 class="info-s nopre nopost tm" id="program">PROGRAM</h3>
+      <ol class="tl fade nopre nopost tm">
         <li><time>9:15</time><div><b>受付（教育関係者の方）</b><p>3号館2階 レクチャールームへ。</p></div></li>
         <li><time>9:30</time><div><b>受付（保護者の方）</b><p>講堂へ。</p></div></li>
         <li><time>9:45</time><div><b>開会行事</b><p>学校長挨拶・来賓紹介・来賓代表挨拶</p></div></li>
@@ -745,7 +776,7 @@
       <div class="access fade">
         <p class="addr">〒300-1211　茨城県牛久市柏田町1360-2<small>東洋大学附属牛久中学校・高等学校</small></p>
         <ul class="notes">
-          <li class="nopost"><b>スクールバス</b><span style="display:inline-block;vertical-align:top">牛久駅から運行します。<br>行き（牛久駅発）8:50〜9:30<br>帰り（本校発）13:00〜13:30<br>※13:30以降は、<span style="display:inline-block">生徒の通学バスをご利用ください。</span></span></li>
+          <li class="nopost tm"><b>スクールバス</b><span style="display:inline-block;vertical-align:top">牛久駅から運行します。<br>行き（牛久駅発）8:50〜9:30<br>帰り（本校発）13:00〜13:30<br>※13:30以降は、<span style="display:inline-block">生徒の通学バスをご利用ください。</span></span></li>
           <li><b>路線バス</b>JR常磐線「牛久」駅 東口から約10分、「東洋高校入口」下車（牛久市コミュニティバス「かっぱ号」・関東鉄道バス）</li>
           <li><b>徒歩</b>JR常磐線「牛久」駅 東口から約25分</li>
         </ul>
@@ -767,6 +798,8 @@
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module" src="assets/seika2027/venue.js"></script>
 <script src="seika.js"></script>
+<script>/* 緊急のお知らせ：古いものが残らないよう、1分ごとに別の番号で読み込む */
+document.write('<script src="assets/seika2027/notice.js?t=' + Math.floor(Date.now() / 6e4) + '"><\/script>');</script>
 <script>
 (() => {
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
@@ -782,8 +815,30 @@ else if (!SEIKA.open) {
   document.body.classList.add('off');
   if (SEIKA.today > SEIKA.CLOSE) $('#closedMsg').textContent = 'SSH探究成果発表会は終了しました。ご覧いただきありがとうございました。';
 }
-// お礼版：発表会の翌日から公開終了日まで
-if (SEIKA.open && SEIKA.today > SEIKA.EVENT) {
+/* ---------- 緊急のお知らせ（assets/seika2027/notice.js） ---------- */
+const NT = {
+  '中止': ['開催中止のお知らせ', '2月27日（土）に予定していたSSH探究成果発表会は、中止します。\nご予定くださっていた皆さまには、心よりおわび申し上げます。'],
+  '延期': ['開催延期のお知らせ', '2月27日（土）に予定していたSSH探究成果発表会は、延期します。\n新しい日程は、決まりしだいこのページでお知らせします。'],
+  '変更': ['時間変更のお知らせ', '当日の時間を変更します。\n新しい時間は、下の電話番号までお問い合わせください。'],
+  '開催': ['予定どおり開催します', '足もとに気をつけてお越しください。'],
+  'お知らせ': ['', ''],
+};
+const nt = typeof NOTICE === 'undefined' ? {} : { ...NOTICE };
+if (local && new URLSearchParams(location.search).get('n')) nt.kind = new URLSearchParams(location.search).get('n');
+let kind = nt.kind in NT ? nt.kind : nt.kind ? 'お知らせ' : '';   // 種類の書きまちがいは、書いた文だけを出す
+if ((kind === '変更' || kind === '開催') && SEIKA.today > SEIKA.EVENT) kind = '';   // 終わったら出さない
+const ntH = kind && (nt.title || NT[kind][0]), ntB = kind && (nt.body || NT[kind][1]);
+if (!ntH && !ntB) kind = '';
+const STOP = kind === '中止' || kind === '延期', CHG = kind === '変更';
+if (kind) {
+  document.body.classList.add('noticed'); document.body.classList.toggle('stop', STOP); document.body.classList.toggle('chg', CHG);
+  $('#notice').hidden = false; $('#notice').classList.toggle('ok', kind === '開催' || kind === 'お知らせ');
+  $('#ntH').textContent = ntH; $('#ntH').hidden = !ntH; $('#ntB').textContent = ntB; $('#ntB').hidden = !ntB;
+  $('#ntT').textContent = nt.time ? nt.time + ' 発表' : ''; $('#ntT').hidden = !nt.time; $('#ntSite').hidden = !STOP;
+  if (STOP && SEIKA.today > SEIKA.CLOSE) $('#closedMsg').textContent = 'このページの公開は終了しました。';
+}
+// お礼版：発表会の翌日から公開終了日まで（中止・延期のときは出さない）
+if (SEIKA.open && SEIKA.today > SEIKA.EVENT && !STOP) {
   document.body.classList.add('post');
   $$('[data-post]').forEach(e => { e.textContent = e.dataset.post; });
 }
@@ -990,7 +1045,7 @@ const BUS = [
   [1331, '生徒の通学バスをご利用ください', '来場者用のスクールバスは、13:30で終了しました。'],
 ];
 const showToday = now => {
-  const on = jstDay(now) === SEIKA.EVENT; $('#today').hidden = !on;
+  const on = jstDay(now) === SEIKA.EVENT && !STOP && !CHG; $('#today').hidden = !on;
   if (!on) return;
   const j = new Date(now + 9 * 3600e3), hm = j.getUTCHours() * 100 + j.getUTCMinutes();
   const at = a => a.filter(x => hm >= x[0]).pop(), [, h, n, k] = at(PHASES), [, bh, bn] = at(BUS);
