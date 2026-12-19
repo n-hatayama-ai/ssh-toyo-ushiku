@@ -365,6 +365,9 @@
   body.noticed:not(.stop) #today { min-height: 0; padding-top: 30px; }
   @media (max-width: 760px) { #notice { padding-top: 70px; } .nt { padding: 18px 18px 20px; } .nt p { font-size: 15px; } }
 
+  /* 折り返してよい所：文の中の ¦ で区切ったまとまりの途中では折らない（下の nb()） */
+  .nb > span { display: inline-block; }
+
   /* 公開期間外 */
   #closed { display: none; position: relative; z-index: 2; min-height: 100vh; align-items: center; justify-content: center; text-align: center; padding: 0 8vw; }
   body.off #closed { display: flex; }
@@ -399,7 +402,7 @@
   #peek p, .qb > span, #info .tl p, #info .sub, .notes li { text-wrap: balance; }   /* 1〜2文字だけの行を残さない */
   .peek-note { margin-top: 18px; font-size: 13px; color: #a6aaae; }
   @media (max-width: 900px) { .qcs { grid-template-columns: 1fr 1fr; } }
-  @media (max-width: 600px) { .qcs { grid-template-columns: 1fr; gap: 10px; margin-top: 30px; } .qc { min-height: 190px; } .qf b { font-size: 20px; } .peek-end { margin-top: 9vh; } }
+  @media (max-width: 600px) { .qcs { grid-template-columns: 1fr; gap: 10px; margin-top: 30px; } .qc { min-height: 190px; } .qf b { font-size: min(20px, 5.1vw); } .peek-end { margin-top: 9vh; } }
   body.pre #teaser { display: block; padding-top: 16vh; padding-bottom: 6vh; }
   body.pre main > section:not(#notice):not(#hero):not(#teaser):not(#peek):not(#info), body.pre .marquee, body.pre .nopre { display: none; }
   body:not(.pre) .preonly { display: none; }
@@ -419,9 +422,12 @@
 
   @media (max-width: 760px) {
     header { padding: 14px 18px; font-size: 10px; }
-    .photos { grid-template-columns: 1fr 1fr; gap: 12px; }
+    .photos { grid-template-columns: 1fr 1fr; gap: 12px; grid-auto-flow: dense; }   /* dense＝小さい写真2枚を横に並べて、空きを作らない */
+    .copy, .body { text-wrap: balance; word-break: auto-phrase; }
+    .btn { padding-inline: 18px; font-size: min(16px, 4vw); white-space: nowrap; }
     .p1, .p3 { grid-column: 1 / 3; margin-top: 0; }
     .p2, .p4 { grid-column: auto; margin-top: 0; aspect-ratio: 4/5; }
+    .photos.n3 .p2 { grid-column: 1 / 3; aspect-ratio: 16/10; }   /* 3枚の章は1枚ずつ大きく */
     .num { top: 14vh; }
     dl { grid-template-columns: 1fr; }
     dt { padding-bottom: 0; border-bottom: 0; }
@@ -477,7 +483,7 @@
     <div class="wrap">
       <p class="label">TODAY — 2.27 SAT</p>
       <div aria-live="polite">
-        <h2 class="td-h" id="tdH"></h2>
+        <h2 class="td-h nb" id="tdH"></h2>
         <p class="td-n" id="tdN"></p>
       </div>
       <ol class="td-line" id="tdLine">
@@ -525,7 +531,7 @@
   <section id="thanks" class="rv postonly" data-shape="stars" data-a=".6">
     <div class="wrap">
       <p class="label">THANK YOU</p>
-      <p class="copy fade">問いに耳をかたむけてくださった皆さまへ。</p>
+      <p class="copy fade nb">問いに¦耳をかたむけて¦くださった¦皆さまへ。</p>
       <p class="body fade">SSH探究成果発表会は、2027年2月27日に開催しました。ご来場の皆さま、生徒の探究を支えてくださった皆さまに、心よりお礼申し上げます。生徒たちの問いは、これからも続いていきます。</p>
       <nav class="td-nav fade" aria-label="発表会のあとのご案内">
         <a class="main" href="#ch1">生徒たちの歩みを見る</a>
@@ -540,7 +546,7 @@
     <div class="wrap">
       <p class="label">COMING SOON</p>
       <p class="open" data-day="ch1"></p>
-      <p class="copy fade">生徒たちの「問い」の物語が、ここで始まります。</p>
+      <p class="copy fade nb">生徒たちの¦「問い」の物語が、¦ここで始まります。</p>
       <p class="body fade">この特設ページは、<span data-day-jp="ch1"></span>から発表会の当日まで、少しずつ新しい内容を公開していきます。開催のご案内は、このページの下でご覧いただけます。</p>
       <ol class="days fade">
         <li><b data-day="ch1"></b><small>第1章 公開</small></li>
@@ -600,7 +606,7 @@
     <div class="wrap">
       <p class="prose">
         <span class="l" style="--i:0">1年間、生徒たちは</span>
-        <span class="l" style="--i:1">自分の「問い」を追いかけてきた。</span>
+        <span class="l nb" style="--i:1">自分の「問い」を¦追いかけてきた。</span>
         <span class="l" style="--i:2">その答えを、ことばにして</span>
         <span class="l" style="--i:3" data-post="2月27日、届けました。">届ける日がやってくる。</span>
       </p>
@@ -613,9 +619,9 @@
     <div class="ch-body wrap">
       <p class="label">CHAPTER 01 — QUESTION</p>
       <h2 class="ch-t split">問い</h2>
-      <p class="copy fade">すべては、ひとつの「なぜ？」から。</p>
+      <p class="copy fade nb">すべては、¦ひとつの¦「なぜ？」から。</p>
       <p class="body fade">身近な違和感、ニュースで見た社会の課題、教室で生まれた素朴な疑問。哲学的に考えることから、探究は始まります。</p>
-      <div class="photos">
+      <div class="photos n3">
         <figure class="ph p1"><img src="assets/seika2027/img/inq-sticky.webp" alt="付箋で問いを整理したホワイトボード" loading="lazy"></figure>
         <figure class="ph p2"><img src="assets/seika2027/img/gallery-soybean.webp" alt="畑で調査する生徒たち" loading="lazy"></figure>
         <figure class="ph p3"><img src="assets/seika2027/img/inq-01.webp" alt="コンピュータ室での授業" loading="lazy"></figure>
@@ -631,7 +637,7 @@
       <p class="label">CHAPTER 02 — INQUIRY</p>
       <p class="decoded-tag">DECODED — 暗号を解いた人だけ、ひと足先に公開中</p>
       <h2 class="ch-t split">探究</h2>
-      <p class="copy fade">調べる。試す。まちがえる。もう一度。</p>
+      <p class="copy fade nb">調べる。¦試す。¦まちがえる。¦もう一度。</p>
       <p class="body fade">データを集め、仮説を立て、フィールドへ出る。ふたつのラボを中心に、大学や地域の方々の力も借りながら進めてきました。</p>
       <div class="labs fade"><span>ICT Lab</span><span>SDGs Lab</span></div>
       <div class="photos">
@@ -651,7 +657,7 @@
       <p class="label">CHAPTER 03 — SHOWCASE</p>
       <p class="decoded-tag">DECODED — 暗号を解いた人だけ、ひと足先に公開中</p>
       <h2 class="ch-t split" data-post="発表の日">発表の日へ</h2>
-      <p class="copy fade" data-post="その答えを、ことばにした日。">その答えを、ことばにする日。</p>
+      <p class="copy fade nb" data-post="その答えを、¦ことばにした日。">その答えを、¦ことばにする日。</p>
       <p class="body fade" data-post="ステージでの口頭発表と、すぐ目の前で語り合うポスター発表。2月27日、生徒たちは1年間追いかけてきた問いを、自分のことばで届けました。">ステージで聞く口頭発表と、すぐ目の前で語り合うポスター発表。生徒たちが1年間追いかけてきた問いに、2月27日、会いに来てください。</p>
       <div class="photos">
         <figure class="ph p1"><img src="assets/seika2027/img/x-eigo2026-3.webp" alt="英語による科学研究発表会のポスター会場" loading="lazy"></figure>
@@ -667,8 +673,8 @@
   <section id="stars" class="rv" data-shape="stars" data-a=".15" hidden>
     <div class="wrap">
       <p class="label">CONSTELLATION — MAP OF QUESTIONS</p>
-      <h2 class="ch-t split">問いの、星座。</h2>
-      <p class="copy fade" id="skyCopy">30を超える問いが、ひとつの星空に。</p>
+      <h2 class="ch-t split">問いの、¦星座。</h2>
+      <p class="copy fade nb" id="skyCopy">たくさんの問いが、¦ひとつの星空に。</p>
       <p class="body fade">ひとつの星が、ひとつの研究テーマ。近くにある星ほど、似た問いです。星にふれると、テーマが見えます。</p>
       <div class="legend fade" id="legend" role="group" aria-label="分野で絞り込む"></div>
       <div class="sky" id="sky">
@@ -686,8 +692,8 @@
     <div class="ch-body wrap">
       <p class="label">SPECIAL GUESTS</p>
       <p class="decoded-tag">DECODED — 暗号を解いた人だけ、ひと足先に公開中</p>
-      <h2 class="ch-t split" data-post="案内役が、|やってきた。">当日、|案内役がやってくる。</h2>
-      <p class="copy fade" id="guideCopy">ふたりの名前は、まだひみつ。</p>
+      <h2 class="ch-t split" data-post="案内役が、|やってきた。">当日、|案内役が¦やってくる。</h2>
+      <p class="copy fade nb" id="guideCopy">ふたりの名前は、¦まだひみつ。</p>
       <div class="duo">
         <figure><img src="assets/seika2027/img/chara-philo.webp" alt="" id="c1" loading="lazy"><figcaption id="n1">???</figcaption></figure>
         <figure><img src="assets/seika2027/img/chara-numappa.webp" alt="" id="c2" loading="lazy"><figcaption id="n2">???</figcaption></figure>
@@ -711,16 +717,16 @@
         <div class="v-pins"></div>
       </div>
       <div class="v-steps">
-        <div class="v-step"><div class="v-card"><p class="label">VENUE</p><h2>会場への道のり</h2><p>当日の会場は、講堂と3号館です。スクロールすると、正門から会場までを3Dでたどれます。</p></div></div>
+        <div class="v-step"><div class="v-card"><p class="label">VENUE</p><h2 class="nb">会場への¦道のり</h2><p>当日の会場は、講堂と3号館です。スクロールすると、正門から会場までを3Dでたどれます。</p></div></div>
         <div class="v-step"><div class="v-card"><p class="label">01 — GATE</p><h3>正門</h3><p>正門から通路を北へ進むと、校舎とグラウンドがあります。</p></div></div>
         <div class="v-step"><div class="v-card"><p class="label">02 — AUDITORIUM</p><h3><em class="tm">9:30</em>講堂</h3><p>保護者の方の受付です。開会行事<span class="tm">（9:45）</span>と口頭発表も講堂で行います。</p></div></div>
-        <div class="v-step"><div class="v-card"><p class="label">03 — LECTURE ROOM</p><h3><em class="tm">9:15</em>3号館2階 レクチャールーム</h3><p>教育関係者の方の受付です。</p></div></div>
+        <div class="v-step"><div class="v-card"><p class="label">03 — LECTURE ROOM</p><h3><em class="tm">9:15</em><span style="display:inline-block">3号館2階</span> <span style="display:inline-block">レクチャールーム</span></h3><p>教育関係者の方の受付です。</p></div></div>
         <div class="v-step"><div class="v-card"><p class="label">04 — POSTER SESSION</p><h3>3号館3階 ＋ 講堂前</h3><p>ポスター発表は、3号館3階の教室と講堂前で行います。</p></div></div>
       </div>
     </div>
     <div class="wrap v-after rv">
       <p class="label">FLOOR MAP</p>
-      <h3>3号館3階 ― ポスター発表の教室</h3>
+      <h3 class="nb">3号館3階 ― ¦ポスター発表の教室</h3>
       <div class="v-plan fade"></div>
       <p class="fade">このほか、講堂前でも発表します。位置・大きさは概略です。</p>
       <a class="btn" href="campus3d/" target="_blank" rel="noopener">キャンパス全体を3Dで見る ↗</a>
@@ -922,7 +928,7 @@ if (SEIKA.unlocked('reveal')) {   // 当日：キャラクターを公開
   $('#guide').classList.add('revealed');
   $('#n1').textContent = 'フィロ'; $('#n2').textContent = 'ぬまっぱ博士';
   $('#c1').alt = 'フィロ'; $('#c2').alt = 'ぬまっぱ博士';
-  $('#guideCopy').textContent = 'フィロと ぬまっぱ博士、デビューしました。';
+  $('#guideCopy').textContent = 'フィロと ¦ぬまっぱ博士、¦デビューしました。';
   $('#guideBody').textContent = '東洋大牛久SSHの案内役として、これから活動を紹介していきます。';
   $('#n3').textContent = 'フィロっぱ'; $('#c3').alt = 'フィロっぱ';
   $('#fuCopy').innerHTML = 'ふたりが出会うと、<br>フィロっぱに。';
@@ -939,7 +945,7 @@ if (SEIKA.unlocked('reveal')) {   // 当日：キャラクターを公開
   const sec = $('#stars'); sec.hidden = false; $('#skySample').hidden = !sample;
   const COL = ['#d7ff3b', '#f0b93e', '#5ee3ff', '#ff7ab6', '#a98bff', '#6dffb0', '#ff9f5a', '#9fd3ff'];
   const st = data.stars, F = data.fields, N = st.length;
-  $('#skyCopy').textContent = `${N}の問いが、ひとつの星空に。`;
+  $('#skyCopy').textContent = `${N}の問いが、¦ひとつの星空に。`; nb($('#skyCopy'));
   // 分野のボタン（押すとその分野だけ明るく）
   let sel = -1;
   const lg = $('#legend');
@@ -1018,7 +1024,14 @@ fetch($('#dl').getAttribute('href'), { method: 'HEAD', cache: 'no-store' }).then
 }).catch(() => {});
 
 /* ---------- 文字を1文字ずつ ---------- */
-$$('.split').forEach(e => { const t = e.textContent; e.textContent = ''; [...t].forEach((c, i) => { if (c === '|') { e.appendChild(document.createElement('br')); return; } const s = document.createElement('span'); s.className = 'ch'; s.style.setProperty('--i', i); s.textContent = c; e.appendChild(s); }); });
+// 文の中の ¦ を「折り返してよい所」にする
+function nb(e) {
+  if (!e.textContent.includes('¦')) return;
+  const a = e.textContent.split('¦'); e.textContent = '';
+  a.forEach(x => { const s = document.createElement('span'); s.textContent = x.trimEnd(); e.append(s, x.endsWith(' ') ? ' ' : ''); });
+}
+$$('.nb').forEach(nb);
+$$('.split').forEach(e => { const t = e.textContent; e.textContent = ''; let g = null; const open = () => { g = document.createElement('span'); g.style.display = 'inline-block'; e.appendChild(g); }; if (t.includes('¦')) open(); [...t].forEach((c, i) => { if (c === '¦') { open(); return; } if (c === '|') { e.appendChild(document.createElement('br')); if (g) open(); return; } const s = document.createElement('span'); s.className = 'ch'; s.style.setProperty('--i', i); s.textContent = c; (g || e).appendChild(s); }); });
 $('#mq').innerHTML = (() => { const w = ['QUESTION', 'INQUIRY', 'DATA', 'PHILOSOPHY', 'FIELD', 'SHOWCASE']; const one = w.map((x, i) => `<span class="${i % 2 ? 'o' : ''}">${x}</span><em>／</em>`).join(''); return one + one + one + one; })();
 
 /* ---------- カウントダウン：押すと「科学のものさし」に単位が切り替わる ---------- */
@@ -1032,12 +1045,12 @@ const SHIFT = TQ ? Date.parse(`${SEIKA.today}T${TQ[0]}:00+09:00`) - Date.now()
 /* ---------- 当日モード：[開始時刻, 見出し, 説明, 光らせる目盛り（0〜4、-1はなし）] ----------
    口頭発表・ポスター発表などの時刻が決まったら、945 と 1300 の間に行を足すだけで切り替わる。 */
 const PHASES = [
-  [0,    '本日、開催します。', '受付は、教育関係者の方が9:15から、保護者の方が9:30からです。', -1],
-  [850,  '牛久駅から、スクールバスを運行中です。', '行きのバスは、牛久駅発 9:30 までです。', 0],
-  [915,  '教育関係者の方の受付を始めました。', '保護者の方の受付は、9:30から講堂で行います。', 1],
-  [930,  'ただいま、受付中です。', '9:45に、講堂で開会します。', 2],
-  [945,  'ただいま、開催中です。', '口頭発表・ポスター発表 ほか、13:00まで。', 3],
-  [1300, 'ご来場、ありがとうございました。', 'お気をつけてお帰りください。', 4],
+  [0,    '本日、¦開催します。', '受付は、教育関係者の方が9:15から、保護者の方が9:30からです。', -1],
+  [850,  '牛久駅から、¦スクールバスを¦運行中です。', '行きのバスは、牛久駅発 9:30 までです。', 0],
+  [915,  '教育関係者の方の¦受付を¦始めました。', '保護者の方の受付は、9:30から講堂で行います。', 1],
+  [930,  'ただいま、¦受付中です。', '9:45に、講堂で開会します。', 2],
+  [945,  'ただいま、¦開催中です。', '口頭発表・ポスター発表 ほか、13:00まで。', 3],
+  [1300, 'ご来場、¦ありがとう¦ございました。', 'お気をつけてお帰りください。', 4],
 ];
 const BUS = [
   [0,    '行き　8:50〜9:30', '牛久駅発。帰りは、本校発 13:00〜13:30 です。'],
@@ -1049,7 +1062,7 @@ const showToday = now => {
   if (!on) return;
   const j = new Date(now + 9 * 3600e3), hm = j.getUTCHours() * 100 + j.getUTCMinutes();
   const at = a => a.filter(x => hm >= x[0]).pop(), [, h, n, k] = at(PHASES), [, bh, bn] = at(BUS);
-  const set = (q, s) => { if ($(q).textContent !== s) $(q).textContent = s; };   // 変わったときだけ書きかえる（読み上げのくり返し防止）
+  const set = (q, s) => { if ($(q).textContent !== s.replaceAll('¦', '')) { $(q).textContent = s; nb($(q)); } };   // 変わったときだけ書きかえる（読み上げのくり返し防止）
   set('#tdH', h); set('#tdN', n); set('#tdBus', bh); set('#tdBusN', bn);
   $$('#tdLine li').forEach((l, i) => { l.classList.toggle('past', i < k); l.classList.toggle('now', i === k); });
   $$('#today [data-until]').forEach(e => { e.hidden = hm >= +e.dataset.until; });
