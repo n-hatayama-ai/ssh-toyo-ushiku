@@ -107,7 +107,7 @@ def photo(a):
             + f'</div><button class="car-btn prev" type="button" aria-label="前の写真">‹</button><button class="car-btn next" type="button" aria-label="次の写真">›</button><span class="car-count"><b>1</b> / {n}</span></div>')
 
 def linkify(t): return re.sub(r'(https?://[^\s<）)]+)', r'<a href="\1" target="_blank" rel="noopener">\1</a>', t)
-def paras(ps): return ''.join(f'<p>{linkify(esc(p))}</p>' for p in ps)
+def paras(ps): return ''.join(f'<p>{linkify(esc(p)).replace('\n', '<br>')}</p>' for p in ps)
 def sec(en, jp, inner, cls='cream'): return f'<section class="sec {cls}"><div class="in"><p class="eyebrow rv">{en}</p><h2 class="rv">{jp}</h2>{inner}</div></section>'
 def fig(img, alt, cls=''): return f'<figure class="rv {cls}"><img src="assets/news/{img}" alt="{esc(alt)}" loading="lazy"></figure>'
 def gal(imgs, alt, cls='', fit=False):   # 写真を数枚まとめて見せる（1枚なら fig と同じ）。fit=True はポスター・賞状など切らずに全体を見せる
