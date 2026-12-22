@@ -129,6 +129,7 @@ def pdf(title, fid, note=''): return f'<a class="pdf rv" href="{DRIVE % fid}" ta
 def nums(items): return '<div class="nums">' + ''.join(f'<div class="num rv"><b>{n}<small>{u}</small></b><span>{esc(l)}</span></div>' for n, u, l in items) + '</div>'
 
 # ---------------- 各ページ ----------------
+UMWELT_PDF = '1LlsKEZbBhdL9wRq2Gd97006HbBZ0fv6M'   # 紀要PDF（誤字3か所修正版、リンクを知っている全員が閲覧可）
 UMWELT_TITLE = '3種の生物から探る「自他の境界線」と「環世界」'
 UMWELT_BODY = ('2026年7月28日（火）、夏期講習の2コマ（100分）で、高校2年の生物選択者を対象に、比較解剖と哲学を組み合わせた探究授業を行いました（授業者：理科 松﨑みなみ）。'
     'クルマエビ・ホンビノスガイ・マイワシを生徒自身が解剖し、外骨格・貝殻・皮膚と内骨格という「体の境界」をつくる物質や、感覚器官の違いを観察しました。'
@@ -153,7 +154,7 @@ def p_inquiry():
     h += sec('MODEL', '総合知トライアングル', '<figure class="tri rv"><img src="assets/concept-triangle.jpg" alt="TOYO USHIKU 文理融合SSHモデル図：哲学シンキング・Data Science・グローバル教育の三要素が「総合知」を中心に循環する概念図" loading="lazy"><figcaption>哲学シンキング × Data Science × グローバル教育</figcaption></figure>', 'soft')
     # 授業実践例（理科×哲学）。本文は Googleサイトに載ったらそちらを使い、まだなら下の文面を使う
     um = next((l for l in flat(pg) if l.startswith('2026年7月28日')), UMWELT_BODY)
-    h += sec('CLASS PRACTICE', '授業実践例：理科 × 哲学', f'<div class="two"><div class="rv prose"><h3>{esc(UMWELT_TITLE)}</h3>{paras([um])}</div><div class="stack">{gal(["inq-umwelt-1.jpg", "inq-umwelt-2.jpg", "inq-umwelt-3.jpg"], "授業スライド「解剖学×哲学」", "slidecar", fit=True)}</div></div>')
+    h += sec('CLASS PRACTICE', '授業実践例：理科 × 哲学', f'<div class="two"><div class="rv prose"><h3>{esc(UMWELT_TITLE)}</h3>{paras([um])}{pdf("紀要「3種の生物から探る『自他の境界線』と『環世界』」", UMWELT_PDF, "理科 松﨑みなみ（4ページ）")}</div><div class="stack">{gal(["inq-umwelt-1.jpg", "inq-umwelt-2.jpg", "inq-umwelt-3.jpg"], "授業スライド「解剖学×哲学」", "slidecar", fit=True)}</div></div>')
     h += sec('IN PRACTICE', '実際の授業・活動から', cards(['elsi', 'agri', 'genai']), 'navy')
     return h
 
