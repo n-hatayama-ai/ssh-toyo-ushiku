@@ -129,6 +129,12 @@ def pdf(title, fid, note=''): return f'<a class="pdf rv" href="{DRIVE % fid}" ta
 def nums(items): return '<div class="nums">' + ''.join(f'<div class="num rv"><b>{n}<small>{u}</small></b><span>{esc(l)}</span></div>' for n, u, l in items) + '</div>'
 
 # ---------------- 各ページ ----------------
+UMWELT_TITLE = '3種の生物から探る「自他の境界線」と「環世界」'
+UMWELT_BODY = ('2026年7月28日（火）、夏期講習の2コマ（100分）で、高校2年の生物選択者を対象に、比較解剖と哲学を組み合わせた探究授業を行いました（授業者：理科 松﨑みなみ）。'
+    'クルマエビ・ホンビノスガイ・マイワシを生徒自身が解剖し、外骨格・貝殻・皮膚と内骨格という「体の境界」をつくる物質や、感覚器官の違いを観察しました。'
+    'そのうえで、ユクスキュルの「環世界」の考え方を手がかりに、「この生き物にとって、目の前の水槽はどんな世界なのか」を対話しました。'
+    '授業後のアンケート（回答9名）では、「色や形がある景色ではなく、水の流れや振動、圧力の強弱によって周囲の様子がわかる世界」といった、人間の視覚を前提としない記述が多く見られ、観察事実を足がかりに人間中心の見方を問い直す思考の深まりが確認されました。'
+    'この実践は本校の紀要にまとめています。')
 def p_inquiry():
     pg = '東洋大牛久の目指す探究教育'; t = line(pg, '東洋大学附属牛久が目指す')
     if 'まず、' in t and '「哲学という羅針盤」' in t:
@@ -145,6 +151,9 @@ def p_inquiry():
         '<li><b>03</b>アントレプレナー教育と融合した具体的な体験や経験の中で、自然科学、人文・社会科学、さらには地域社会、文化・芸術など幅広い領域の知見を活用し、新たな価値を創造できるプログラムの開発。</li></ol>'
         + nums([('47', '校', '令和8年度のSSH新規採択（全国）'), ('3', '校', 'うち文理融合基礎枠。本校を含む'), ('8', '校目', '茨城県内のSSH指定校として'), ('5', '年間', '2026年度からの指定期間')]))
     h += sec('MODEL', '総合知トライアングル', '<figure class="tri rv"><img src="assets/concept-triangle.jpg" alt="TOYO USHIKU 文理融合SSHモデル図：哲学シンキング・Data Science・グローバル教育の三要素が「総合知」を中心に循環する概念図" loading="lazy"><figcaption>哲学シンキング × Data Science × グローバル教育</figcaption></figure>', 'soft')
+    # 授業実践例（理科×哲学）。本文は Googleサイトに載ったらそちらを使い、まだなら下の文面を使う
+    um = next((l for l in flat(pg) if l.startswith('2026年7月28日')), UMWELT_BODY)
+    h += sec('CLASS PRACTICE', '授業実践例：理科 × 哲学', f'<div class="two"><div class="rv prose"><h3>{esc(UMWELT_TITLE)}</h3>{paras([um])}</div><div class="stack">{gal(["inq-umwelt-1.jpg", "inq-umwelt-2.jpg", "inq-umwelt-3.jpg"], "授業スライド「解剖学×哲学」", "slidecar", fit=True)}</div></div>')
     h += sec('IN PRACTICE', '実際の授業・活動から', cards(['elsi', 'agri', 'genai']), 'navy')
     return h
 
