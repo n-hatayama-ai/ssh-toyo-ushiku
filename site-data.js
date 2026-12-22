@@ -78,6 +78,7 @@ window.SSH_SITE = {
  },
  "articles": {
   "nakatani2026": true,
+  "jicatsukuba2026": true,
   "volcano2026": true,
   "keihoku2026-12": true,
   "eigo2026": true,
